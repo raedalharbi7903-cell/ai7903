@@ -77,6 +77,7 @@ def main() -> None:
             (
                 ("GET", "/api/v1/history"),
                 ("GET", "/api/v1/account/session"),
+                ("GET", "/api/v1/founder/engineering/status"),
                 ("GET", "/api/v1/history/00000000-0000-4000-8000-000000000001"),
                 ("POST", "/api/v1/history"),
                 ("DELETE", "/api/v1/history/00000000-0000-4000-8000-000000000001"),
@@ -105,6 +106,7 @@ def main() -> None:
                 "synthetic-watchlist-test",
                 "synthetic-billing-test",
                 "synthetic-support-test",
+                "synthetic-engineering-founder",
             ),
         ):
             request = Request(

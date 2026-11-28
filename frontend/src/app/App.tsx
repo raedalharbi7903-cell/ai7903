@@ -5,6 +5,7 @@ import { WatchlistPage } from "../pages/WatchlistPage";
 import { SubscriptionPage } from "../pages/SubscriptionPage";
 import { SupportPage } from "../pages/SupportPage";
 import { AccountPage } from "../pages/AccountPage";
+import { EngineeringPage } from "../pages/EngineeringPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { HelpPage, ProductPage, WelcomePage } from "../pages/PublicPages";
 import { Layout } from "../layouts/Layout";
@@ -21,6 +22,7 @@ export function App() {
         <Route path="/subscription" element={<SubscriptionPage />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/founder/engineering" element={<EngineeringPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -1,5 +1,17 @@
 # Project specification and evidence inventory
 
+## Gated account and engineering capabilities
+
+- `GET /api/v1/account/session` returns only the version, verified-email flag,
+  and expiry of an existing trusted customer session. The Arabic account page
+  requests it explicitly. It does not create identities, handle credentials, or
+  imply that login, recovery, settings mutations, or deletion are available.
+- `GET /api/v1/founder/engineering/status` requires the exact configured founder
+  identity and MFA before accessing the database. It runs a read-only
+  connectivity probe. It exposes no configuration or customer data and does
+  not certify deployments, migrations, or analytical health. This is one
+  Engineering Center capability, not a complete Command Center section.
+
 ## Customer support implementation scope
 
 MASTER-17 and CUSTOMER-22: the customer workflow uses the Arabic `/support`

@@ -2590,7 +2590,7 @@
       "description": "Account settings",
       "parent": "MASTER-13",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 13
@@ -2599,11 +2599,11 @@
         "Arabic-first RTL accessible workflow; real authorized API integration; honest loading/error/empty/provenance states.",
         "Founder-approved visual presentation required before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["frontend/src/pages/AccountPage.tsx"],
+      "test_references": ["frontend/src/pages/account.integration.test.tsx"],
       "dependencies": ["G07", "UI-APPROVAL", "G06"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Private session status and navigation implemented. Actual identity integration and settings mutations are not implemented."
     },
     {
       "id": "CUSTOMER-19",
@@ -2832,7 +2832,7 @@
       "description": "Engineering Center",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2842,11 +2842,11 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/engineering.py", "frontend/src/pages/EngineeringPage.tsx"],
+      "test_references": ["backend/tests/api/test_engineering.py", "frontend/src/pages/engineering.integration.test.tsx"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Founder MFA-protected API and database connectivity are implemented. Remaining approved Engineering Center and AI CTO capabilities are open."
     },
     {
       "id": "COMMAND-05",
@@ -3216,6 +3216,12 @@
     }
   ],
   "reverse_references": {
+    "frontend/src/pages/AccountPage.tsx": ["CUSTOMER-18"],
+    "frontend/src/pages/account.integration.test.tsx": ["CUSTOMER-18"],
+    "backend/app/api/v1/engineering.py": ["COMMAND-04"],
+    "frontend/src/pages/EngineeringPage.tsx": ["COMMAND-04"],
+    "backend/tests/api/test_engineering.py": ["COMMAND-04"],
+    "frontend/src/pages/engineering.integration.test.tsx": ["COMMAND-04"],
     "backend/app/api/v1/support.py": ["MASTER-17"],
     "backend/tests/api/test_support.py": ["MASTER-17"],
     "frontend/src/pages/SupportPage.tsx": ["CUSTOMER-22"],

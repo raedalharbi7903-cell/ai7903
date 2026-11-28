@@ -13,6 +13,18 @@ to the existing account workflows. No profile data is collected or returned;
 there is no provider activation, credential handling or deletion workflow.
 Account local verification: 17 gates passed (990 backend, 198 frontend, 29
 tooling). Next independent work: founder Engineering Center availability probe.
+Account source `7c4159ce6ff4b7860dc50a09e63ef60c2c02aa6c` passed
+[hosted run 46187861077](https://github.com/raedalharbi7903-cell/ai7903/actions/runs/46187861077).
+
+Engineering Center availability probe added: exact founder identity and MFA
+before DB access, read-only connectivity check, private response and safe
+degradation without native database errors. Nine focused account/engineering
+API checks passed. No deployment or business health is inferred.
+Arabic UI requests the probe explicitly and clears results on authorization loss.
+The packaged smoke check now includes denial of the test-only founder token.
+Engineering local integration passed all 17 gates: 995 backend, 199 frontend,
+29 tooling, including the actual HTTP founder-to-database check. Hosted
+acceptance is tracked against the feature-branch source revision.
 
 ## Accelerated execution recovery — 2026-11-28
 

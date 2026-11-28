@@ -103,6 +103,13 @@ class SyntheticVerifier:
             return billing_identity
         if token == "Bearer synthetic-support-test":
             return identity.model_copy(update={"subject": "synthetic-support-customer"})
+        if token == "Bearer synthetic-engineering-founder":
+            return identity.model_copy(
+                update={
+                    "subject": "synthetic-engineering-founder",
+                    "mfa_verified": True,
+                }
+            )
         raise SessionVerificationError
 
 
@@ -145,4 +152,6 @@ app.dependency_overrides[get_settings] = lambda: Settings(
     SUPPORT_ALLOWED_ORIGIN="https://frontend.test",
     SUPPORT_AUDIT_RETENTION_SECONDS=7200,
     SUPPORT_AUDIT_POLICY_REFERENCE="synthetic-http-support-audit",
+    FOUNDER_IDENTITY_ISSUER="synthetic-http-fixture",
+    FOUNDER_IDENTITY_SUBJECT="synthetic-engineering-founder",
 )
