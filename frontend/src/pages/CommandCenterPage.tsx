@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useFounderRead } from "../services/founderRead";
 
 const sections = [
-  ["النظرة التنفيذية", null],
+  ["النظرة التنفيذية", "/founder/executive-overview"],
   ["موجز الرئيس التنفيذي", null],
   ["صحة التحليل", "/founder/intelligence-health"],
   ["مركز الهندسة", "/founder/engineering"],

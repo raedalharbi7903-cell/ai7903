@@ -25,7 +25,19 @@ not a redesign. The previous source's hosted run 46190048012 remains verified.
 Local checkpoint: 17 gates pass (1057 backend, 218 frontend, 36 tooling).
 The decision UI test rerun waits for the stored rationale rather than the
 editable draft; eight focused founder HTTP regressions passed. Exact-source
-hosted migration, concurrency, recovery and container checks follow publication.
+hosted migration, concurrency, recovery and container checks passed:
+source `d194d45077313f98fa441d1387d7ecd724f3b960`,
+[run 46196184576](https://github.com/raedalharbi7903-cell/ai7903/actions/runs/46196184576),
+32 actual PostgreSQL cases (9.13 s, one Starlette/AnyIO deprecation), database
+recovery including governance, and packaged non-root/default-denial checks.
+
+Continued after publishing the seven-slice checkpoint: founder-only Executive
+Overview combines measured instance HTTP activity with up to five actual pending
+proposals using the governance policy and identity boundary. Full proposal text,
+commercial metrics, inferred priorities, and action execution are not exposed.
+All 17 local gates passed after this addition (1057 backend, 219 frontend,
+36 tooling). The HTTP integration test confirms a decided proposal leaves
+the pending list and that loss of founder access removes results.
 
 Remaining independent work includes original Evolution Center, Executive
 Overview and Board Meeting record workflows. External identity and recovery

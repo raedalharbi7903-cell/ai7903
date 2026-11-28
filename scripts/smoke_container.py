@@ -79,6 +79,7 @@ def main() -> None:
                 ("GET", "/api/v1/account/session"),
                 ("GET", "/api/v1/founder/engineering/status"),
                 ("GET", "/api/v1/founder/command-center/access"),
+                ("GET", "/api/v1/founder/executive-overview"),
                 ("GET", "/api/v1/founder/decisions/proposals"),
                 ("GET", "/api/v1/founder/product-intelligence/feature-activity"),
                 ("GET", "/api/v1/founder/mission-control/latency"),

@@ -2769,7 +2769,7 @@
       "description": "Executive Overview",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2779,11 +2779,11 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/executive_overview.py"],
+      "test_references": ["frontend/src/pages/executiveOverview.integration.test.tsx"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Founder overview shows actual local operational counts and a bounded pending-decision list. Revenue, subscriptions, customer growth and executive priorities are not established."
     },
     {
       "id": "COMMAND-02",
@@ -3216,6 +3216,8 @@
     }
   ],
   "reverse_references": {
+    "backend/app/api/v1/executive_overview.py": ["COMMAND-01"],
+    "frontend/src/pages/executiveOverview.integration.test.tsx": ["COMMAND-01"],
     "backend/app/api/v1/product_activity.py": ["COMMAND-06"],
     "frontend/src/pages/commandCenter.integration.test.tsx": ["COMMAND-06"],
     "backend/app/api/v1/research_replay.py": ["COMMAND-07"],

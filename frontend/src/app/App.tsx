@@ -6,6 +6,7 @@ import { SubscriptionPage } from "../pages/SubscriptionPage";
 import { SupportPage } from "../pages/SupportPage";
 import { AccountPage } from "../pages/AccountPage";
 import { EngineeringPage } from "../pages/EngineeringPage";
+import { ExecutiveOverviewPage } from "../pages/ExecutiveOverviewPage";
 import { CommandCenterPage } from "../pages/CommandCenterPage";
 import { DecisionCenterPage } from "../pages/DecisionCenterPage";
 import { ResearchLabPage } from "../pages/ResearchLabPage";
@@ -33,6 +34,7 @@ export function App() {
         />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/founder" element={<CommandCenterPage />} />
+        <Route path="/founder/executive-overview" element={<ExecutiveOverviewPage />} />
         <Route path="/founder/decisions" element={<DecisionCenterPage />} />
         <Route path="/founder/research-lab" element={<ResearchLabPage />} />
         <Route path="/founder/engineering" element={<EngineeringPage />} />
