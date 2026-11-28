@@ -36,6 +36,24 @@ def test_fixture_analysis_api_uses_production_service() -> None:
     assert all("details" in item and "warnings" in item for item in findings)
 
 
+@pytest.mark.parametrize("target", ["primary", "auxiliary"])
+def test_over_budget_fixture_rejected_before_candle_validation(target):
+    request = payload()
+    if target == "primary":
+        request["market_data"] = {**request["market_data"], "candles": [None] * 5001}
+    else:
+        request["metadata"]["timeframes"] = {
+            "htf": {**request["market_data"], "candles": [None] * 5001}
+        }
+    with TestClient(app) as client:
+        response = client.post("/api/v1/analysis", json=request)
+    assert response.status_code == 422
+    details = response.json()["error"]["details"]
+    assert len(details) == 1
+    assert "at most 5000 candles" in details[0]["message"]
+    assert "candles" not in details[0]["location"]
+
+
 def test_analysis_api_does_not_fabricate_live_data() -> None:
     with TestClient(app) as client:
         response = client.post(

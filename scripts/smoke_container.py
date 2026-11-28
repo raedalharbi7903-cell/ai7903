@@ -79,6 +79,7 @@ def main() -> None:
                 ("GET", "/api/v1/account/session"),
                 ("GET", "/api/v1/founder/engineering/status"),
                 ("GET", "/api/v1/founder/engineering/http-activity"),
+                ("GET", "/api/v1/founder/intelligence-health/analysis-activity"),
                 ("GET", "/api/v1/history/00000000-0000-4000-8000-000000000001"),
                 ("POST", "/api/v1/history"),
                 ("DELETE", "/api/v1/history/00000000-0000-4000-8000-000000000001"),

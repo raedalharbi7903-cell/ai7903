@@ -1,9 +1,16 @@
 """Explicit development-fixture request boundary; no implicit provider acquisition."""
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.analysis.advanced import (
     DivergenceConfig,
@@ -22,6 +29,19 @@ CONFIGURATIONS = {
     "volume_anomaly": VolumeConfig,
 }
 
+MAX_FIXTURE_CANDLES = 5000
+
+
+def validate_fixture_size(value: Any) -> Any:
+    # Check the existing API budget before Pydantic visits individual candles.
+    candles = value.get("candles") if isinstance(value, dict) else None
+    if isinstance(candles, list) and len(candles) > MAX_FIXTURE_CANDLES:
+        raise ValueError(f"A fixture may contain at most {MAX_FIXTURE_CANDLES} candles")
+    return value
+
+
+FixtureInput = Annotated[MarketData, BeforeValidator(validate_fixture_size)]
+
 
 def validate_fixture(data: MarketData) -> MarketData:
     if not data.fixture:
@@ -34,8 +54,8 @@ def validate_fixture(data: MarketData) -> MarketData:
         raise ValueError("Only cryptocurrency spot fixture analysis is supported")
     if not data.provider.strip() or data.source_timestamp.tzinfo is None:
         raise ValueError("Provider and timezone-aware source timestamp are required")
-    if len(data.candles) > 5000:
-        raise ValueError("A fixture may contain at most 5000 candles")
+    if len(data.candles) > MAX_FIXTURE_CANDLES:
+        raise ValueError(f"A fixture may contain at most {MAX_FIXTURE_CANDLES} candles")
     if validate_market_data(data) != ValidationStatus.PASS:
         raise ValueError("Fixture contains invalid candle data")
     return data
@@ -44,11 +64,13 @@ def validate_fixture(data: MarketData) -> MarketData:
 class AnalysisMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    timeframes: dict[Literal["htf", "itf", "ltf"], MarketData] = Field(
+    timeframes: dict[Literal["htf", "itf", "ltf"], FixtureInput] = Field(
         default_factory=dict
     )
     decision_timestamp: datetime | None = None
-    benchmark_candles: list[Candle] = Field(default_factory=list, max_length=5000)
+    benchmark_candles: list[Candle] = Field(
+        default_factory=list, max_length=MAX_FIXTURE_CANDLES
+    )
     engine_configuration: dict[str, dict[str, Any]] = Field(default_factory=dict)
     minimum_risk_reward: float = Field(default=1.0, ge=1, allow_inf_nan=False)
     minimum_stop_atr_multiple: float = Field(default=0.5, ge=0.5, allow_inf_nan=False)
@@ -93,7 +115,7 @@ class AnalysisRequest(BaseModel):
     pair: str = Field(min_length=3, max_length=32, pattern=r"^[A-Z0-9]+-[A-Z0-9]+$")
     timeframe: str
     request_id: str | None = Field(default=None, max_length=128)
-    market_data: MarketData | None = None
+    market_data: FixtureInput | None = None
     metadata: AnalysisMetadata = Field(default_factory=AnalysisMetadata)
 
     @field_validator("timeframe")

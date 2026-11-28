@@ -2811,7 +2811,7 @@
       "description": "Intelligence Health",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2821,11 +2821,11 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/intelligence_health.py", "frontend/src/pages/IntelligenceHealthPage.tsx"],
+      "test_references": ["backend/tests/api/test_intelligence_health.py", "frontend/src/pages/intelligenceHealth.integration.test.tsx"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Founder-only demo API validation counts implemented. Licensed freshness/quality, conflict, component reliability, anomaly and empirical calibration evidence remain open."
     },
     {
       "id": "COMMAND-04",
@@ -3216,6 +3216,10 @@
     }
   ],
   "reverse_references": {
+    "backend/app/api/v1/intelligence_health.py": ["COMMAND-03"],
+    "frontend/src/pages/IntelligenceHealthPage.tsx": ["COMMAND-03"],
+    "backend/tests/api/test_intelligence_health.py": ["COMMAND-03"],
+    "frontend/src/pages/intelligenceHealth.integration.test.tsx": ["COMMAND-03"],
     "frontend/src/pages/AccountPage.tsx": ["CUSTOMER-18"],
     "frontend/src/pages/account.integration.test.tsx": ["CUSTOMER-18"],
     "backend/app/api/v1/engineering.py": ["COMMAND-04"],

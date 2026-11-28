@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.analysis.models import AnalysisInput, AnalysisResult
 from app.analysis.service import AnalysisService
@@ -26,8 +26,11 @@ router = APIRouter(prefix="/analysis", tags=["analysis"])
 def analyze(
     request: AnalysisRequest,
     settings: Annotated[Settings, Depends(get_settings)],
+    http_request: Request,
 ) -> AnalysisResult:
-    return AnalysisService().analyze(prepare_analysis_input(request, settings))
+    result = AnalysisService().analyze(prepare_analysis_input(request, settings))
+    http_request.app.state.analysis_activity.record(result.validation)
+    return result
 
 
 def prepare_analysis_input(

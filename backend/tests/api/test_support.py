@@ -472,6 +472,78 @@ def test_declared_body_limit_rejects_without_reading(support_api, monkeypatch):
 
 
 @pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"subject":"PRIVATE_PARSE_MARKER","subject":"Allowed","body":"Message"}',
+        rb'{"sub\u006aect":"PRIVATE_PARSE_MARKER","subject":"Allowed","body":"Message"}',
+        b'{"subject":"Normal","body":NaN,"body":"Allowed PRIVATE_PARSE_MARKER"}',
+        b'{"subject":"Normal","body":Infinity,"body":"Allowed PRIVATE_PARSE_MARKER"}',
+        b'{"subject":"Normal","body":-Infinity,"body":"Allowed PRIVATE_PARSE_MARKER"}',
+        b'{"subject":"Normal","body":"PRIVATE_PARSE_MARKER\xff"}',
+        '{"subject":"Normal","body":"PRIVATE_PARSE_MARKER"}'.encode("utf-16"),
+        b'{"subject":"Normal","body":'
+        + b"[" * 2000
+        + b'"PRIVATE_PARSE_MARKER"'
+        + b"]" * 2000
+        + b"}",
+    ],
+)
+def test_support_rejects_ambiguous_or_invalid_json_without_database_or_details(
+    support_api, payload
+):
+    client, _, opened, _, _ = support_api
+    response = client.post(
+        CUSTOMER_PATH,
+        headers={**WRITE, "Content-Type": "application/json"},
+        content=payload,
+    )
+    assert response.status_code == 422 and opened == []
+    assert response.json() == {
+        "error": {"code": "validation_error", "message": "Request validation failed"}
+    }
+    assert response.headers["Cache-Control"] == "private, no-store"
+
+
+@pytest.mark.parametrize(
+    "path,action,headers,payload",
+    [
+        (CUSTOMER_PATH, "messages", WRITE, b'{"body":"Ignored","body":"Published"}'),
+        (FOUNDER_PATH, "status", FOUNDER_WRITE, b'{"status":"closed","status":"open"}'),
+        (
+            FOUNDER_PATH,
+            "messages",
+            FOUNDER_WRITE,
+            b'{"body":"Ignored","body":"Published"}',
+        ),
+    ],
+)
+def test_support_reply_and_status_reject_duplicate_json_before_database(
+    support_api, path, action, headers, payload
+):
+    client, _, opened, _, _ = support_api
+    response = client.post(
+        f"{path}/{uuid4()}/{action}", headers=headers, content=payload
+    )
+    assert response.status_code == 422 and opened == []
+
+
+def test_support_preserves_unambiguous_escaped_keys_and_unicode_text(support_api):
+    client, _, opened, _, _ = support_api
+    payload = (
+        rb'{"sub\u006aect":"\u062f\u0639\u0645",'
+        rb'"body":"\u0646\u0635 \ud83d\udc4b"}'
+    )
+    response = client.post(
+        CUSTOMER_PATH,
+        headers=WRITE,
+        content=payload,
+    )
+    assert response.status_code == 201 and opened == [True]
+    assert response.json()["ticket"]["subject"] == "دعم"
+    assert response.json()["messages"][0]["body"] == "نص 👋"
+
+
+@pytest.mark.parametrize(
     "field,value",
     [
         ("SUPPORT_RETENTION_SECONDS", 0),

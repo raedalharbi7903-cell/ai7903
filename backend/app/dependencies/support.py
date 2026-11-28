@@ -1,9 +1,10 @@
 """Trusted support/founder gates run before bounded body parsing and DB access."""
 
-from typing import Annotated
+import json
+from typing import Annotated, NoReturn
 
 from fastapi import Depends, Request
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.config.settings import Settings, get_settings
@@ -102,6 +103,19 @@ FounderWrite = Annotated[
 ]
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON member")
+        result[key] = value
+    return result
+
+
+def _reject_nonstandard_constant(_: str) -> NoReturn:
+    raise ValueError("Nonstandard JSON constant")
+
+
 async def parse_support_body[T: BaseModel](request: Request, model: type[T]) -> T:
     payload = await bounded_request_body(
         request,
@@ -110,9 +124,16 @@ async def parse_support_body[T: BaseModel](request: Request, model: type[T]) -> 
         label="support request",
     )
     try:
-        return model.model_validate_json(payload)
-    except ValidationError as error:
-        raise APIError(422, "validation_error", "Request validation failed") from error
+        # Decode explicitly: json.loads(bytes) also accepts UTF-16 and UTF-32.
+        value = json.loads(
+            payload.decode("utf-8"),
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_nonstandard_constant,
+        )
+        return model.model_validate(value)
+    except (ValueError, RecursionError):
+        # Includes encoding/JSON/schema failures; never attach body diagnostics.
+        raise APIError(422, "validation_error", "Request validation failed") from None
 
 
 async def require_ticket_create(

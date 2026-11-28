@@ -2,6 +2,13 @@
 
 ## Current execution queue
 
+The current MASTER batch added founder support operation, deterministic FAQ
+selection, calibration provenance, aggregate HTTP and analysis activity,
+acquisition and fixture validation hardening, strict support JSON, and offline
+benchmark/replay evidence. See PROGRESS.md for exact acceptance. Continue the
+original incident/recovery evidence and founder governance scope next; do not
+start Administration V2 or infer provider approval from synthetic results.
+
 1. Close support verification: local gates, exact-source hosted PostgreSQL
    transactions and restore, and container default-denial checks.
 2. Continue approved provider-neutral customer account work and original founder

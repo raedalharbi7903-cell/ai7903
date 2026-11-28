@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import structlog
 from fastapi import FastAPI
 
+from app.analysis.activity import AnalysisActivity
 from app.api.router import register_api_routes
 from app.config.settings import get_settings
 from app.core.error_handlers import register_exception_handlers
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
     application = FastAPI(title=settings.app_name, lifespan=lifespan)
     activity = HttpActivity()
     application.state.http_activity = activity
+    application.state.analysis_activity = AnalysisActivity()
     application.add_middleware(RequestTelemetryMiddleware, sink=activity.record)
     register_api_routes(application, v1_prefix=settings.api_v1_prefix)
     register_exception_handlers(application)

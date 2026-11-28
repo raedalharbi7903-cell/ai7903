@@ -28,6 +28,31 @@ Integrated gates: 17 passed (1007 backend, 209 frontend, 29 tooling).
 After the acquisition-only code landed, backend pytest, Ruff, Black and
 compile all passed again (1014 backend tests, 55.60 s).
 
+Five-slice source `51b57999328d604b6c768cb92b29a5b0f2b844c5` passed
+[hosted run 46189420940](https://github.com/raedalharbi7903-cell/ai7903/actions/runs/46189420940).
+Continued directly with five more independent slices:
+
+- Intelligence Health: Arabic founder-only view and actual demo analysis
+  validation counts, without retaining inputs or results. Counters are local
+  to the application instance and explicitly uncalibrated.
+- Synthetic latency benchmark: six workload cases with explicit as-of,
+  input fingerprint, real default engine attestation, and measured outcomes.
+  Three samples per workload ran locally; median range 1.257–72.142 ms.
+  These are not load-test results or a production SLO.
+- Research replay: expanding and rolling offline synthetic report on the
+  existing evaluator. Six folds produced 30 decisions, 29 validation passes,
+  one nonpass and one illustrative simulated execution. No return claim.
+- Support mutation JSON: ambiguous duplicate members, nonstandard constants,
+  invalid encoding, and parser depth failures rejected before database access.
+- Fixture ingestion budget: preserve the existing 5,000-candle limit for
+  primary and auxiliary inputs, but reject over-budget arrays before validating
+  individual candles. This does not cap the raw HTTP body or JSON decoding.
+
+Final local integrated verification: all 17 gates passed (1029 backend in
+54.80 s, 210 frontend across 23 files, 36 tooling). A separate read-only review
+found no blocking issues. Hosted acceptance for this second source checkpoint
+must be checked against its exact SHA.
+
 Asset search requires a real licensed catalogue; synthetic instruments are
 not discovery evidence. Identity/recovery, payment, AI FAQ, legal/privacy,
 empirical data, and release approvals are still gated. Administration V2 remains
