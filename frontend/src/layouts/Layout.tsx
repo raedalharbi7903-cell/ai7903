@@ -19,6 +19,7 @@ export function Layout() {
           <Link to="/watchlist">قائمة المتابعة</Link>
           <Link to="/subscription">الاشتراك والفوترة</Link>
           <Link to="/support">الدعم</Link>
+          <Link to="/account">الحساب</Link>
           <Link to="/">التحليل التجريبي</Link>
         </div>
         <span className="badge">{ar.workspace}</span>
