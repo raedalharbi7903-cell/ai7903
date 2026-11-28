@@ -1,5 +1,7 @@
 """Run a bounded synthetic Research Lab replay over the production evaluator."""
 
+import argparse
+import hashlib
 import json
 from collections import Counter
 from dataclasses import asdict
@@ -93,8 +95,8 @@ def replay(window: Literal["expanding", "rolling"]) -> dict:
     }
 
 
-def main() -> None:
-    report = {
+def build_report() -> dict:
+    return {
         "schema_version": "1.0",
         "scope": "offline synthetic replay; fixed parameters; not empirical evidence",
         "limitations": [
@@ -105,6 +107,59 @@ def main() -> None:
         ],
         "runs": [replay("expanding"), replay("rolling")],
     }
+
+
+def check_published_replay(report: dict, receipt_path: Path) -> None:
+    """Fail on drift between the founder UI receipt and the fixed evaluator."""
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    if receipt["scope"] != "offline_synthetic_fixed_parameter_replay":
+        raise ValueError("Unexpected published replay scope")
+    projected = []
+    for run in report["runs"]:
+        if (
+            receipt["dataset_id"] != run["dataset_id"]
+            or receipt["content_version"] != run["content_version"]
+        ):
+            raise ValueError("Published replay identity differs")
+        projected.append(
+            {
+                "window": run["config"]["window"],
+                "folds": [
+                    {
+                        "first_decision": fold["first_decision_timestamp"],
+                        "last_outcome": fold["last_outcome_timestamp"],
+                        "primary_sha256": fold["primary_prefix_sha256"],
+                        "validation_pass": fold["validation_pass_count"],
+                        "validation_nonpass": fold["validation_nonpass_count"],
+                    }
+                    for fold in run["folds"]
+                ],
+            }
+        )
+    if receipt["runs"] != projected:
+        raise ValueError("Published replay differs from the actual evaluator")
+    # Existing bundled evidence was generated on Windows; preserve its original
+    # transport digest while accepting an equivalent LF serialization.
+    serialized = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    valid_digests = {
+        hashlib.sha256(text.encode("utf-8")).hexdigest()
+        for text in (serialized, serialized.replace("\n", "\r\n"))
+    }
+    if receipt["source_sha256"] not in valid_digests:
+        raise ValueError("Published replay digest differs")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-published", action="store_true")
+    args = parser.parse_args()
+    report = build_report()
+    if args.check_published:
+        check_published_replay(
+            report, ROOT / "backend/app/operational_evidence/synthetic_replay.json"
+        )
+        print("Bundled synthetic replay evidence: PASS")
+        return
     path = ROOT / ".verification" / "walk-forward-replay.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(

@@ -7,6 +7,9 @@ import { SupportPage } from "../pages/SupportPage";
 import { AccountPage } from "../pages/AccountPage";
 import { EngineeringPage } from "../pages/EngineeringPage";
 import { ExecutiveOverviewPage } from "../pages/ExecutiveOverviewPage";
+import { BoardMeetingPage } from "../pages/BoardMeetingPage";
+import { EvolutionCenterPage } from "../pages/EvolutionCenterPage";
+import { FinancialCenterPage } from "../pages/FinancialCenterPage";
 import { CommandCenterPage } from "../pages/CommandCenterPage";
 import { DecisionCenterPage } from "../pages/DecisionCenterPage";
 import { ResearchLabPage } from "../pages/ResearchLabPage";
@@ -34,6 +37,9 @@ export function App() {
         />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/founder" element={<CommandCenterPage />} />
+        <Route path="/founder/board-meetings" element={<BoardMeetingPage />} />
+        <Route path="/founder/evolution" element={<EvolutionCenterPage />} />
+        <Route path="/founder/financial-center" element={<FinancialCenterPage />} />
         <Route path="/founder/executive-overview" element={<ExecutiveOverviewPage />} />
         <Route path="/founder/decisions" element={<DecisionCenterPage />} />
         <Route path="/founder/research-lab" element={<ResearchLabPage />} />

@@ -81,6 +81,15 @@ def main() -> None:
                 ("GET", "/api/v1/founder/command-center/access"),
                 ("GET", "/api/v1/founder/executive-overview"),
                 ("GET", "/api/v1/founder/decisions/proposals"),
+                ("GET", "/api/v1/founder/board-meetings"),
+                ("GET", "/api/v1/founder/financial-center/billing-overview"),
+                (
+                    "GET",
+                    "/api/v1/founder/decisions/proposals/"
+                    "00000000-0000-4000-8000-000000000001/actions",
+                ),
+                ("GET", "/api/v1/founder/evolution/evidence"),
+                ("GET", "/api/v1/founder/evolution/proposals"),
                 ("GET", "/api/v1/founder/product-intelligence/feature-activity"),
                 ("GET", "/api/v1/founder/mission-control/latency"),
                 ("GET", "/api/v1/founder/mission-control/recovery"),
@@ -189,7 +198,7 @@ def main() -> None:
             "alembic",
             "current",
         )
-        if "20261129_0007" not in current:
+        if "20261129_0009" not in current:
             raise RuntimeError("Packaged migration did not reach the expected revision")
         path = (
             Path(__file__).resolve().parents[1]

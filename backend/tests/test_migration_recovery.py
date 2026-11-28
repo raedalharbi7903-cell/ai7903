@@ -81,10 +81,10 @@ def test_sqlite_backup_restores_committed_revision_and_synthetic_probe(
         ]
         assert database.execute(
             "SELECT version_num FROM alembic_version"
-        ).fetchone() == ("20261129_0007",)
+        ).fetchone() == ("20261129_0009",)
     current = migrate(restored, "current")
     assert current.returncode == 0, current.stderr
-    assert "20261129_0007" in current.stdout
+    assert "20261129_0009" in current.stdout
 
 
 def test_audit_migration_preserves_existing_history_revision_data(tmp_path) -> None:
@@ -152,7 +152,7 @@ def test_history_head_schema_roundtrip_and_initial_revision_preserved(tmp_path) 
     with sqlite3.connect(database) as connection:
         assert connection.execute(
             "SELECT version_num FROM alembic_version"
-        ).fetchone() == ("20261129_0007",)
+        ).fetchone() == ("20261129_0009",)
         assert connection.execute("PRAGMA table_info(audit_events)").fetchall()
         columns = connection.execute("PRAGMA table_info(analysis_history)").fetchall()
         assert [column[1] for column in columns] == [

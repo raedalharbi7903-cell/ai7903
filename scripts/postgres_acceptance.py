@@ -100,6 +100,9 @@ def verify_recovery(container: str, database: str) -> None:
             "support_tickets",
             "support_messages",
             "governance_proposals",
+            "governance_actions",
+            "board_meetings",
+            "evolution_proposals",
         )
     }
     sql(
@@ -135,7 +138,7 @@ def verify_recovery(container: str, database: str) -> None:
     )
     if sql(restored, "SELECT value FROM recovery_probe") != "synthetic-recovery":
         raise RuntimeError("PostgreSQL restored snapshot did not retain backup state")
-    if sql(restored, "SELECT version_num FROM alembic_version") != "20261129_0007":
+    if sql(restored, "SELECT version_num FROM alembic_version") != "20261129_0009":
         raise RuntimeError("PostgreSQL restored migration revision did not match")
     if sql(restored, "SELECT count(*) FROM analysis_history") != history_count:
         raise RuntimeError("PostgreSQL restored history snapshot did not match")

@@ -1,5 +1,31 @@
 # Execution progress
 
+## Evolution, Board Meeting and continuing founder packages
+
+Resumed from clean `bc3c5b9e0953addf90089cf690027077e6a74de7`; did not
+reimplement the eight earlier packages.
+
+- Evolution Center: persistent founder-authored improvements reference actual
+  bundled evidence and its stored digest. One terminal manual evaluation, with
+  failure on missing or changed source and audited rollback; no rollout.
+- Board Meeting: persistent agenda, append-once minutes, bounded manual
+  decisions and atomic audit. No AI participant, automatic schedule or dispatch.
+- Decision follow-up: store and resolve manual actions under approved, still
+  retained proposals only; never run actions. Child authorization loss clears
+  and aborts parent reads as well.
+- Financial Center: founder-only retained internal window and ledger-state
+  counts. No per-customer data, monetary amounts, commercial claims or charges.
+- Research evidence integrity: explicit replay-and-compare command checks
+  evidence projection and historical digest against the actual evaluator.
+
+Migrations 0008/0009 are additive. No new default-on policy or provider.
+Hosted recovery now checks nonempty Board, Evolution and action contents.
+Local integrated run: 1080 backend, 224 frontend and 37 tooling tests passed.
+Initial formatter/lint failures were repaired and passed on scoped reruns.
+Six focused frontend tests, lint, format, and TypeScript/Vite production build
+passed after the last authorization-state repair. Exact-source CI is required
+before hosted verification. Administration V2 remains deferred.
+
 ## Resumed founder workflows and operational evidence
 
 Recovered at `8bc2e174f3614735b9fc1fb5b817f0f60fd8edd4` with uncommitted

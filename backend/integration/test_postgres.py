@@ -111,11 +111,11 @@ def test_actual_psycopg_connection_and_migration_roundtrip(owned_database):
         assert connection.scalar(text("SELECT current_database()")).startswith("ai_ci_")
         assert "PostgreSQL 17." in connection.scalar(text("SELECT version()"))
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "20261129_0007"
+            "20261129_0009"
         )
     migrate("downgrade", "base")
     migrate("upgrade", "head")
-    assert "20261129_0007" in migrate("current")
+    assert "20261129_0009" in migrate("current")
 
 
 def test_governance_concurrent_decisions_leave_one_audited_outcome(owned_database):
@@ -1337,6 +1337,7 @@ def test_registered_governance_api_seeds_nonempty_recovery(owned_database):
             "founder_identity_issuer": "synthetic-ci",
             "founder_identity_subject": "recovery-founder",
             "governance_enabled": True,
+            "governance_actions_enabled": True,
             "governance_retention_seconds": 3600,
             "governance_policy_reference": "synthetic",
             "governance_audit_retention_seconds": 3600,
@@ -1364,9 +1365,100 @@ def test_registered_governance_api_seeds_nonempty_recovery(owned_database):
             detail + "/decision",
             headers=headers,
             json={
-                "outcome": "rejected",
+                "outcome": "approved",
                 "rationale": "Synthetic retention probe",
             },
         )
         assert decided.status_code == 200
         assert client.get(detail).json() == decided.json()
+        action = client.post(
+            detail + "/actions",
+            headers=headers,
+            json={
+                "title": "Synthetic follow-up",
+                "details": "Recording only",
+            },
+        )
+        assert action.status_code == 201
+        result = client.post(
+            detail + f"/actions/{action.json()['id']}/resolution",
+            headers=headers,
+            json={"outcome": "completed", "rationale": "Synthetic restore probe"},
+        )
+        assert result.status_code == 200
+        assert client.get(detail + "/actions").json()["items"] == [result.json()]
+
+
+@pytest.mark.parametrize("purpose", ["board", "evolution"])
+def test_new_founder_records_are_nonempty_in_recovery_source(owned_database, purpose):
+    class Verifier:
+        async def verify(self, request):
+            return VerifiedSession(
+                issuer="synthetic-ci",
+                subject="founder-records",
+                email_verified=True,
+                mfa_verified=True,
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
+            )
+
+    application = create_app()
+    settings = get_settings().model_copy(
+        update={
+            "founder_identity_issuer": "synthetic-ci",
+            "founder_identity_subject": "founder-records",
+            f"{purpose}_enabled": True,
+            f"{purpose}_retention_seconds": 3600,
+            f"{purpose}_policy_reference": "synthetic-restore",
+            f"{purpose}_audit_retention_seconds": 7200,
+            f"{purpose}_audit_policy_reference": "synthetic-restore-audit",
+            f"{purpose}_allowed_origin": AnyHttpUrl("https://frontend.test"),
+        }
+    )
+    application.dependency_overrides[get_settings] = lambda: settings
+    application.dependency_overrides[get_session_verifier] = Verifier
+    origin = {"Origin": "https://frontend.test"}
+    with TestClient(application) as client:
+        if purpose == "board":
+            path = "/api/v1/founder/board-meetings"
+            original = client.post(
+                path,
+                headers=origin,
+                json={"title": "Restore probe", "agenda": "Synthetic agenda"},
+            )
+            assert original.status_code == 201
+            detail = f"{path}/{original.json()['id']}"
+            minutes = client.post(
+                detail + "/minutes", headers=origin, json={"minutes": "Restore minutes"}
+            )
+            assert minutes.status_code == 200
+            decision = client.post(
+                detail + "/decisions",
+                headers=origin,
+                json={"decision": "Restore decision"},
+            )
+            assert decision.status_code == 200
+            assert client.get(detail).json() == decision.json()
+        else:
+            path = "/api/v1/founder/evolution/proposals"
+            original = client.post(
+                path,
+                headers=origin,
+                json={
+                    "title": "Restore probe",
+                    "summary": "Synthetic proposal",
+                    "evidence": "synthetic_replay",
+                },
+            )
+            assert original.status_code == 201
+            detail = f"{path}/{original.json()['id']}"
+            evaluation = client.post(
+                detail + "/evaluation",
+                headers=origin,
+                json={
+                    "outcome": "inconclusive",
+                    "rationale": "Restore evaluation",
+                },
+            )
+            assert evaluation.status_code == 200
+            result = client.get(path).json()
+            assert result["items"] == [evaluation.json()]

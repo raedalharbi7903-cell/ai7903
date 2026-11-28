@@ -1,12 +1,13 @@
 """Exercise the actual synthetic replay; no external dataset/provider."""
 
+import json
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from replay_walk_forward import main, replay
+from replay_walk_forward import ROOT, build_report, check_published_replay, main, replay
 
 
 class WalkForwardReplayTests(unittest.TestCase):
@@ -52,7 +53,9 @@ class WalkForwardReplayTests(unittest.TestCase):
     def test_report_reuses_fixed_path_and_is_byte_reproducible(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with patch("replay_walk_forward.ROOT", root), patch("builtins.print"):
+            with patch("replay_walk_forward.ROOT", root), patch(
+                "builtins.print"
+            ), patch("sys.argv", ["replay_walk_forward.py"]):
                 main()
                 path = root / ".verification" / "walk-forward-replay.json"
                 first = path.read_bytes()
@@ -60,3 +63,17 @@ class WalkForwardReplayTests(unittest.TestCase):
                 self.assertEqual(first, path.read_bytes())
                 self.assertIn(b"not empirical evidence", first)
                 self.assertNotIn(b'"total_return"', first)
+
+    def test_published_receipt_matches_real_evaluator_and_cannot_invent_results(self):
+        path = ROOT / "backend/app/operational_evidence/synthetic_replay.json"
+        report = build_report()
+        check_published_replay(report, path)
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory) / "altered.json"
+            receipt = json.loads(path.read_text(encoding="utf-8"))
+            receipt["runs"][0]["folds"][0]["validation_pass"] += 1
+            altered.write_text(json.dumps(receipt), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError, "differs from the actual evaluator"
+            ):
+                check_published_replay(report, altered)

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DecisionActions } from "./DecisionActions";
 import { ApiClientError, requestJson } from "../services/http";
 import {
   parseHistoryPage,
@@ -252,6 +253,22 @@ export function DecisionCenterPage() {
         <section className="panel space-y-3" aria-label="تفاصيل المقترح">
           <h2>{selected.title}</h2>
           <p>{labels[selected.status]}</p>
+          {selected.status === "approved" && (
+            <DecisionActions
+              key={selected.id}
+              proposalId={selected.id}
+              onDenied={(message) => {
+                active.current?.abort();
+                setBusy(false);
+                setSelected(null);
+                setPage(null);
+                setOutcome("");
+                setRationale("");
+                setDraft({ title: "", summary: "", risk_classification: "" });
+                setError(message);
+              }}
+            />
+          )}
           <p className="whitespace-pre-wrap break-words">{selected.summary}</p>
           <p>تصنيف المخاطر: {selected.risk}</p>
           {selected.rationale && (

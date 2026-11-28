@@ -6,13 +6,13 @@ const sections = [
   ["موجز الرئيس التنفيذي", null],
   ["صحة التحليل", "/founder/intelligence-health"],
   ["مركز الهندسة", "/founder/engineering"],
-  ["المركز المالي", null],
+  ["المركز المالي", "/founder/financial-center"],
   ["مؤشرات المنتج", "/founder/product-intelligence"],
   ["مختبر الأبحاث", "/founder/research-lab"],
-  ["مركز التطوير", null],
+  ["مركز التطوير", "/founder/evolution"],
   ["مركز القرارات", "/founder/decisions"],
   ["مركز العمليات", "/founder/mission-control"],
-  ["اجتماع مجلس الإدارة", null],
+  ["اجتماع مجلس الإدارة", "/founder/board-meetings"],
 ] as const;
 
 function parse(value: unknown): true {

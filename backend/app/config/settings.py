@@ -27,8 +27,69 @@ class Settings(BaseSettings):
     watchlist_enabled: bool = Field(default=False, validation_alias="WATCHLIST_ENABLED")
     billing_enabled: bool = Field(default=False, validation_alias="BILLING_ENABLED")
     support_enabled: bool = Field(default=False, validation_alias="SUPPORT_ENABLED")
+    board_enabled: bool = Field(default=False, validation_alias="BOARD_ENABLED")
+    board_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="BOARD_RETENTION_SECONDS"
+    )
+    board_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="BOARD_POLICY_REFERENCE",
+    )
+    board_allowed_origin: AnyHttpUrl | None = Field(
+        default=None, validation_alias="BOARD_ALLOWED_ORIGIN"
+    )
+    board_audit_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="BOARD_AUDIT_RETENTION_SECONDS"
+    )
+    board_audit_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="BOARD_AUDIT_POLICY_REFERENCE",
+    )
+    evolution_enabled: bool = Field(default=False, validation_alias="EVOLUTION_ENABLED")
+    evolution_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="EVOLUTION_RETENTION_SECONDS"
+    )
+    evolution_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="EVOLUTION_POLICY_REFERENCE",
+    )
+    evolution_allowed_origin: AnyHttpUrl | None = Field(
+        default=None, validation_alias="EVOLUTION_ALLOWED_ORIGIN"
+    )
+    evolution_audit_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="EVOLUTION_AUDIT_RETENTION_SECONDS"
+    )
+    evolution_audit_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="EVOLUTION_AUDIT_POLICY_REFERENCE",
+    )
     governance_enabled: bool = Field(
         default=False, validation_alias="GOVERNANCE_ENABLED"
+    )
+    governance_actions_enabled: bool = Field(
+        default=False, validation_alias="GOVERNANCE_ACTIONS_ENABLED"
+    )
+    financial_overview_enabled: bool = Field(
+        default=False, validation_alias="FINANCIAL_OVERVIEW_ENABLED"
+    )
+    financial_overview_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="FINANCIAL_OVERVIEW_POLICY_REFERENCE",
     )
     governance_retention_seconds: int | None = Field(
         default=None, gt=0, validation_alias="GOVERNANCE_RETENTION_SECONDS"
@@ -192,6 +253,10 @@ class Settings(BaseSettings):
         )
         validate_private_origin(
             self.governance_allowed_origin, self.environment, "Governance"
+        )
+        validate_private_origin(self.board_allowed_origin, self.environment, "Board")
+        validate_private_origin(
+            self.evolution_allowed_origin, self.environment, "Evolution"
         )
         return self
 
