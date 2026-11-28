@@ -27,6 +27,32 @@ class Settings(BaseSettings):
     watchlist_enabled: bool = Field(default=False, validation_alias="WATCHLIST_ENABLED")
     billing_enabled: bool = Field(default=False, validation_alias="BILLING_ENABLED")
     support_enabled: bool = Field(default=False, validation_alias="SUPPORT_ENABLED")
+    governance_enabled: bool = Field(
+        default=False, validation_alias="GOVERNANCE_ENABLED"
+    )
+    governance_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="GOVERNANCE_RETENTION_SECONDS"
+    )
+    governance_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="GOVERNANCE_POLICY_REFERENCE",
+    )
+    governance_allowed_origin: AnyHttpUrl | None = Field(
+        default=None, validation_alias="GOVERNANCE_ALLOWED_ORIGIN"
+    )
+    governance_audit_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="GOVERNANCE_AUDIT_RETENTION_SECONDS"
+    )
+    governance_audit_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="GOVERNANCE_AUDIT_POLICY_REFERENCE",
+    )
     support_retention_seconds: int | None = Field(
         default=None, gt=0, validation_alias="SUPPORT_RETENTION_SECONDS"
     )
@@ -163,6 +189,9 @@ class Settings(BaseSettings):
         )
         validate_private_origin(
             self.support_allowed_origin, self.environment, "Support"
+        )
+        validate_private_origin(
+            self.governance_allowed_origin, self.environment, "Governance"
         )
         return self
 

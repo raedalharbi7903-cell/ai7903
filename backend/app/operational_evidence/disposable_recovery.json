@@ -1,0 +1,10 @@
+{
+  "scope": "disposable_postgresql_ci",
+  "source_commit": "2dd685f66b32c988179f32116b874d846e46a6a2",
+  "workflow_run": 46190048012,
+  "workflow_job": 141118545772,
+  "completed_at": "2026-11-28T21:10:46Z",
+  "integration_tests_passed": 30,
+  "backup_restore": "pass",
+  "migration_restore": "pass"
+}

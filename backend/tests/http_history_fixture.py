@@ -154,4 +154,10 @@ app.dependency_overrides[get_settings] = lambda: Settings(
     SUPPORT_AUDIT_POLICY_REFERENCE="synthetic-http-support-audit",
     FOUNDER_IDENTITY_ISSUER="synthetic-http-fixture",
     FOUNDER_IDENTITY_SUBJECT="synthetic-engineering-founder",
+    GOVERNANCE_ENABLED=True,
+    GOVERNANCE_RETENTION_SECONDS=3600,
+    GOVERNANCE_POLICY_REFERENCE="synthetic-governance",
+    GOVERNANCE_ALLOWED_ORIGIN="https://frontend.test",
+    GOVERNANCE_AUDIT_RETENTION_SECONDS=7200,
+    GOVERNANCE_AUDIT_POLICY_REFERENCE="synthetic-governance-audit",
 )

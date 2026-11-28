@@ -29,6 +29,7 @@ from app.repositories.analysis_history import AnalysisHistoryRepository
 from app.repositories.billing import BillingRepository
 from app.repositories.watchlist import WatchlistRepository
 from app.schemas.billing import BillingHistoryQuery, VerifiedBillingEvent
+from app.schemas.governance import DecisionInput, ProposalInput
 from app.schemas.support import (
     SupportMessageInput,
     SupportQuery,
@@ -44,6 +45,7 @@ from app.security.identity import (
 )
 from app.services.analysis_history import AnalysisHistoryService, HistoryPolicy
 from app.services.billing import BillingPolicy, BillingService
+from app.services.governance import GovernancePolicy, GovernanceService
 from app.services.history_mutations import AuditPolicy, HistoryMutationService
 from app.services.support import SupportPolicy, SupportService
 from app.services.watchlist import WatchlistPolicy, WatchlistService
@@ -109,11 +111,83 @@ def test_actual_psycopg_connection_and_migration_roundtrip(owned_database):
         assert connection.scalar(text("SELECT current_database()")).startswith("ai_ci_")
         assert "PostgreSQL 17." in connection.scalar(text("SELECT version()"))
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "20261105_0006"
+            "20261129_0007"
         )
     migrate("downgrade", "base")
     migrate("upgrade", "head")
-    assert "20261105_0006" in migrate("current")
+    assert "20261129_0007" in migrate("current")
+
+
+def test_governance_concurrent_decisions_leave_one_audited_outcome(owned_database):
+    actor = VerifiedSession(
+        issuer="synthetic-ci",
+        subject="governance-founder",
+        email_verified=True,
+        mfa_verified=True,
+        expires_at=datetime.now(UTC) + timedelta(minutes=10),
+    )
+    session_factory = get_session_factory()
+
+    def service(session):
+        return GovernanceService(
+            session,
+            policy=GovernancePolicy(
+                retention_seconds=3600, approval_reference="synthetic"
+            ),
+            audit_policy=AuditPolicy(
+                retention_seconds=3600, approval_reference="synthetic"
+            ),
+            founder_issuer=actor.issuer,
+            founder_subject=actor.subject,
+        )
+
+    with session_factory() as session:
+        proposal = service(session).create(
+            actor,
+            ProposalInput(
+                title="Synthetic proposal",
+                summary="No real action",
+                risk_classification="Synthetic",
+            ),
+        )
+    barrier = Barrier(2, timeout=10)
+
+    def decide(outcome):
+        with session_factory() as session:
+            barrier.wait()
+            try:
+                return (
+                    service(session)
+                    .decide(
+                        actor,
+                        proposal.id,
+                        DecisionInput(
+                            outcome=outcome,
+                            rationale="Synthetic terminal decision",
+                        ),
+                    )
+                    .status
+                )
+            except APIError as error:
+                assert error.status_code == 409
+                return "conflict"
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(decide, ["approved", "rejected"]))
+    assert results.count("conflict") == 1
+    with session_factory() as session:
+        assert service(session).detail(actor, proposal.id).status in {
+            "approved",
+            "rejected",
+        }
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(AuditEvent)
+                .where(AuditEvent.resource_id == str(proposal.id))
+            )
+            == 2
+        )
 
 
 def test_audit_upgrade_preserves_previous_history_on_actual_postgres(owned_database):
@@ -1244,3 +1318,55 @@ def test_concurrent_atomic_updates_do_not_lose_committed_values(owned_database):
             connection.scalar(text("SELECT value FROM acceptance_probe WHERE id=5"))
             == 33
         )
+
+
+def test_registered_governance_api_seeds_nonempty_recovery(owned_database):
+    class Verifier:
+        async def verify(self, request):
+            return VerifiedSession(
+                issuer="synthetic-ci",
+                subject="recovery-founder",
+                email_verified=True,
+                mfa_verified=True,
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
+            )
+
+    application = create_app()
+    settings = get_settings().model_copy(
+        update={
+            "founder_identity_issuer": "synthetic-ci",
+            "founder_identity_subject": "recovery-founder",
+            "governance_enabled": True,
+            "governance_retention_seconds": 3600,
+            "governance_policy_reference": "synthetic",
+            "governance_audit_retention_seconds": 3600,
+            "governance_audit_policy_reference": "synthetic",
+            "governance_allowed_origin": AnyHttpUrl("https://frontend.test"),
+        }
+    )
+    application.dependency_overrides[get_settings] = lambda: settings
+    application.dependency_overrides[get_session_verifier] = Verifier
+    path = "/api/v1/founder/decisions/proposals"
+    headers = {"Origin": "https://frontend.test"}
+    with TestClient(application) as client:
+        response = client.post(
+            path,
+            headers=headers,
+            json={
+                "title": "Synthetic restore probe",
+                "summary": "No action",
+                "risk_classification": "Synthetic",
+            },
+        )
+        assert response.status_code == 201
+        detail = f"{path}/{response.json()['id']}"
+        decided = client.post(
+            detail + "/decision",
+            headers=headers,
+            json={
+                "outcome": "rejected",
+                "rationale": "Synthetic retention probe",
+            },
+        )
+        assert decided.status_code == 200
+        assert client.get(detail).json() == decided.json()

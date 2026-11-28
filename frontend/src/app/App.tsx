@@ -6,6 +6,11 @@ import { SubscriptionPage } from "../pages/SubscriptionPage";
 import { SupportPage } from "../pages/SupportPage";
 import { AccountPage } from "../pages/AccountPage";
 import { EngineeringPage } from "../pages/EngineeringPage";
+import { CommandCenterPage } from "../pages/CommandCenterPage";
+import { DecisionCenterPage } from "../pages/DecisionCenterPage";
+import { ResearchLabPage } from "../pages/ResearchLabPage";
+import { MissionControlPage } from "../pages/MissionControlPage";
+import { ProductIntelligencePage } from "../pages/ProductIntelligencePage";
 import { IntelligenceHealthPage } from "../pages/IntelligenceHealthPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { HelpPage, ProductPage, WelcomePage } from "../pages/PublicPages";
@@ -27,7 +32,15 @@ export function App() {
           element={<SupportPage key="founder" founder />}
         />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/founder" element={<CommandCenterPage />} />
+        <Route path="/founder/decisions" element={<DecisionCenterPage />} />
+        <Route path="/founder/research-lab" element={<ResearchLabPage />} />
         <Route path="/founder/engineering" element={<EngineeringPage />} />
+        <Route path="/founder/mission-control" element={<MissionControlPage />} />
+        <Route
+          path="/founder/product-intelligence"
+          element={<ProductIntelligencePage />}
+        />
         <Route
           path="/founder/intelligence-health"
           element={<IntelligenceHealthPage />}

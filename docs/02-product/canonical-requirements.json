@@ -2874,7 +2874,7 @@
       "description": "Product Intelligence",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2884,18 +2884,18 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/product_activity.py"],
+      "test_references": ["frontend/src/pages/commandCenter.integration.test.tsx"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Instance-local successful response counts implemented. Customer-level journeys, retention, churn and production adoption are unverified."
     },
     {
       "id": "COMMAND-07",
       "description": "Research Lab",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2905,11 +2905,11 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/research_replay.py"],
+      "test_references": ["backend/tests/api/test_research_replay.py"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Bounded bundled synthetic replay view implemented. Real data research, empirical comparison and calibration remain open."
     },
     {
       "id": "COMMAND-08",
@@ -2937,7 +2937,7 @@
       "description": "Decision Center",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2947,18 +2947,18 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/governance.py"],
+      "test_references": ["backend/tests/api/test_governance.py"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Default-off persistent proposal and terminal decision register implemented. Full action tracking and authorized external execution remain separate."
     },
     {
       "id": "COMMAND-10",
       "description": "Mission Control",
       "parent": "MASTER-16",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 16
@@ -2968,11 +2968,11 @@
         "Exactly eleven top-level sections; founder-only trusted identity + MFA; no autonomous sensitive mutations.",
         "Real metrics/evidence only; founder-approved visual presentation before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/recovery.py"],
+      "test_references": ["backend/tests/api/test_recovery.py"],
       "dependencies": ["G06", "G11", "UI-APPROVAL"],
       "external_blockers": ["UI-APPROVAL"],
-      "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
+      "remaining_work": "Instance incident observations and latency, and historical disposable recovery evidence implemented. Production incident management, alerting and restore objectives remain open."
     },
     {
       "id": "COMMAND-11",
@@ -3216,6 +3216,14 @@
     }
   ],
   "reverse_references": {
+    "backend/app/api/v1/product_activity.py": ["COMMAND-06"],
+    "frontend/src/pages/commandCenter.integration.test.tsx": ["COMMAND-06"],
+    "backend/app/api/v1/research_replay.py": ["COMMAND-07"],
+    "backend/tests/api/test_research_replay.py": ["COMMAND-07"],
+    "backend/app/api/v1/governance.py": ["COMMAND-09"],
+    "backend/tests/api/test_governance.py": ["COMMAND-09"],
+    "backend/app/api/v1/recovery.py": ["COMMAND-10"],
+    "backend/tests/api/test_recovery.py": ["COMMAND-10"],
     "backend/app/api/v1/intelligence_health.py": ["COMMAND-03"],
     "frontend/src/pages/IntelligenceHealthPage.tsx": ["COMMAND-03"],
     "backend/tests/api/test_intelligence_health.py": ["COMMAND-03"],

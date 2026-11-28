@@ -543,7 +543,7 @@ def test_support_upgrade_and_downgrade_preserve_billing_schema(tmp_path):
     path = tmp_path / "synthetic-support-migration.db"
     first = migrate(path, "upgrade", "20261105_0005")
     assert first.returncode == 0, first.stderr
-    upgraded = migrate(path, "upgrade", "head")
+    upgraded = migrate(path, "upgrade", "20261105_0006")
     assert upgraded.returncode == 0, upgraded.stderr
     with sqlite3.connect(path) as connection:
         assert connection.execute(

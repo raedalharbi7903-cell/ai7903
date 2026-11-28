@@ -1,0 +1,60 @@
+{
+  "source_sha256": "1a15bdba7343504c8496d194d6e4c85fbe6110917da844a7fd7d1df0702e92b2",
+  "dataset_id": "synthetic-research-replay",
+  "content_version": "benchmark-generator-v2-replay-v1",
+  "scope": "offline_synthetic_fixed_parameter_replay",
+  "runs": [
+    {
+      "window": "expanding",
+      "folds": [
+        {
+          "first_decision": "2026-05-31T07:00:00+00:00",
+          "last_outcome": "2026-05-31T12:00:00+00:00",
+          "primary_sha256": "f11978fd4bfcc000c5a460d8704ff157981e4a897522c8e220861bb4ce1608a7",
+          "validation_pass": 5,
+          "validation_nonpass": 0
+        },
+        {
+          "first_decision": "2026-05-31T13:00:00+00:00",
+          "last_outcome": "2026-05-31T18:00:00+00:00",
+          "primary_sha256": "6ddeefdd043398fd4cec523d2562eae3f3b799279cad7f82c2f27eea2344c672",
+          "validation_pass": 5,
+          "validation_nonpass": 0
+        },
+        {
+          "first_decision": "2026-05-31T19:00:00+00:00",
+          "last_outcome": "2026-06-01T00:00:00+00:00",
+          "primary_sha256": "a5fd3c1b0a3b922dbb30ccfbd5909319f5a8367aad336f7619366bb15dc7be54",
+          "validation_pass": 5,
+          "validation_nonpass": 0
+        }
+      ]
+    },
+    {
+      "window": "rolling",
+      "folds": [
+        {
+          "first_decision": "2026-05-31T07:00:00+00:00",
+          "last_outcome": "2026-05-31T12:00:00+00:00",
+          "primary_sha256": "f11978fd4bfcc000c5a460d8704ff157981e4a897522c8e220861bb4ce1608a7",
+          "validation_pass": 5,
+          "validation_nonpass": 0
+        },
+        {
+          "first_decision": "2026-05-31T13:00:00+00:00",
+          "last_outcome": "2026-05-31T18:00:00+00:00",
+          "primary_sha256": "b42cb437c94f595033273fef8cf4af2b355fbfe4d6c5d258bbbeb185025397bd",
+          "validation_pass": 5,
+          "validation_nonpass": 0
+        },
+        {
+          "first_decision": "2026-05-31T19:00:00+00:00",
+          "last_outcome": "2026-06-01T00:00:00+00:00",
+          "primary_sha256": "28c14a8f5f8d9004886c4cc3939fa4af42fd3e035fc8b6192fadbef27cca3fff",
+          "validation_pass": 4,
+          "validation_nonpass": 1
+        }
+      ]
+    }
+  ]
+}

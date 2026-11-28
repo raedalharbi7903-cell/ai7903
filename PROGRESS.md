@@ -1,5 +1,37 @@
 # Execution progress
 
+## Resumed founder workflows and operational evidence
+
+Recovered at `8bc2e174f3614735b9fc1fb5b817f0f60fd8edd4` with uncommitted
+work from a usage-limit interruption. Continued the existing implementation,
+not a redesign. The previous source's hosted run 46190048012 remains verified.
+
+- Mission Control incidents: bounded per-instance observations from actual
+  HTTP 5xx middleware events. No incident declarations or raw request data.
+- Mission Control recovery: an Arabic view of the bundled disposable
+  PostgreSQL CI receipt, never a statement of production backup health.
+- Mission Control latency: bounded middleware-duration buckets with no
+  cross-worker totals, client-latency claims or production SLO thresholds.
+- Product Intelligence: successful responses for predefined application
+  routes, no unique users, journeys, retention, or churn assertion.
+- Original Command Center entry: configured founder MFA before revealing the
+  eleven original sections. Unimplemented sections are explicitly unavailable.
+- Decision Center: retained proposal/decision records, separate content and
+  audit policies, exact Origin, terminal approve/reject and atomic audit.
+  Migration 0007 is additive. Nothing is executed or authorized downstream.
+- Research Lab: founder view of a bounded projection of the actual deterministic
+  synthetic replay. The service does not run research or fetch evidence at request time.
+
+Local checkpoint: 17 gates pass (1057 backend, 218 frontend, 36 tooling).
+The decision UI test rerun waits for the stored rationale rather than the
+editable draft; eight focused founder HTTP regressions passed. Exact-source
+hosted migration, concurrency, recovery and container checks follow publication.
+
+Remaining independent work includes original Evolution Center, Executive
+Overview and Board Meeting record workflows. External identity and recovery
+vendor, production backups/SLOs, real data rights, deployment, final design,
+financial and legal policies still require approval. Administration V2 remains deferred.
+
 ## MASTER batch: support, research integrity, and engineering activity
 
 Started from `2cb677852cbec200e01ef94db36ad00ed810bea0`, whose
