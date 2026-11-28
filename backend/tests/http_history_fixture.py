@@ -1,12 +1,14 @@
 """Test-only real HTTP history integration; never imported by application code."""
 
+import atexit
 import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from fastapi import Request
-from sqlalchemy import create_engine
+from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from app.config.settings import Settings, get_settings
 from app.database.base import Base
@@ -28,9 +30,13 @@ from tests.analysis.test_decision_states import complete_input
 if os.environ.get("APP_ENVIRONMENT") != "testing":
     raise RuntimeError("Refusing synthetic history server outside testing")
 
+# Parallel browser test workers must not share one connection/transaction.
+database_directory = TemporaryDirectory(prefix="synthetic-http-")
 engine = create_engine(
-    "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+    URL.create("sqlite", database=str(Path(database_directory.name) / "fixture.db"))
 )
+atexit.register(database_directory.cleanup)
+atexit.register(engine.dispose)
 Base.metadata.create_all(engine)
 identity = VerifiedSession(
     issuer="synthetic-http-fixture",
@@ -95,6 +101,8 @@ class SyntheticVerifier:
             )
         if token == "Bearer synthetic-billing-test":
             return billing_identity
+        if token == "Bearer synthetic-support-test":
+            return identity.model_copy(update={"subject": "synthetic-support-customer"})
         raise SessionVerificationError
 
 
@@ -131,4 +139,10 @@ app.dependency_overrides[get_settings] = lambda: Settings(
     BILLING_ALLOWED_ORIGIN="https://frontend.test",
     BILLING_AUDIT_RETENTION_SECONDS=86400,
     BILLING_AUDIT_POLICY_REFERENCE="synthetic-http-billing-audit",
+    SUPPORT_ENABLED=True,
+    SUPPORT_RETENTION_SECONDS=3600,
+    SUPPORT_POLICY_REFERENCE="synthetic-http-support",
+    SUPPORT_ALLOWED_ORIGIN="https://frontend.test",
+    SUPPORT_AUDIT_RETENTION_SECONDS=7200,
+    SUPPORT_AUDIT_POLICY_REFERENCE="synthetic-http-support-audit",
 )

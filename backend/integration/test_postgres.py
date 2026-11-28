@@ -23,17 +23,29 @@ from app.main import create_app
 from app.models.analysis_history import AnalysisHistoryRecord
 from app.models.audit import AuditEvent
 from app.models.billing import BillingEventRecord, SubscriptionRecord
+from app.models.support import SupportMessageRecord, SupportTicketRecord
 from app.models.watchlist import WatchlistRecord
 from app.repositories.analysis_history import AnalysisHistoryRepository
 from app.repositories.billing import BillingRepository
 from app.repositories.watchlist import WatchlistRepository
 from app.schemas.billing import BillingHistoryQuery, VerifiedBillingEvent
+from app.schemas.support import (
+    SupportMessageInput,
+    SupportQuery,
+    SupportStatusInput,
+    SupportTicketCreate,
+)
 from app.schemas.watchlist import WatchlistInput, WatchlistQuery
 from app.security.dependencies import get_session_verifier
-from app.security.identity import VerifiedSession, principal_key
+from app.security.identity import (
+    SessionVerificationError,
+    VerifiedSession,
+    principal_key,
+)
 from app.services.analysis_history import AnalysisHistoryService, HistoryPolicy
 from app.services.billing import BillingPolicy, BillingService
 from app.services.history_mutations import AuditPolicy, HistoryMutationService
+from app.services.support import SupportPolicy, SupportService
 from app.services.watchlist import WatchlistPolicy, WatchlistService
 from tests.analysis.test_pipeline import fixture_input
 from tests.api.test_analysis import payload as api_payload
@@ -97,11 +109,11 @@ def test_actual_psycopg_connection_and_migration_roundtrip(owned_database):
         assert connection.scalar(text("SELECT current_database()")).startswith("ai_ci_")
         assert "PostgreSQL 17." in connection.scalar(text("SELECT version()"))
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "20261105_0005"
+            "20261105_0006"
         )
     migrate("downgrade", "base")
     migrate("upgrade", "head")
-    assert "20261105_0005" in migrate("current")
+    assert "20261105_0006" in migrate("current")
 
 
 def test_audit_upgrade_preserves_previous_history_on_actual_postgres(owned_database):
@@ -830,6 +842,325 @@ def test_billing_upgrade_preserves_prior_data_and_seeds_recovery(owned_database)
     with get_session_factory()() as session:
         actor = billing_actor("restore-probe")
         billing_writer(session).process_event(paid_event(actor, "pg-restore-billing"))
+
+
+def support_actor(subject, *, mfa=False):
+    return VerifiedSession(
+        issuer="synthetic-pg-support",
+        subject=subject,
+        email_verified=True,
+        mfa_verified=mfa,
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+
+
+def support_writer(session):
+    return SupportService(
+        session,
+        policy=SupportPolicy(
+            retention_seconds=3600, approval_reference="synthetic-pg-support"
+        ),
+        audit_policy=AuditPolicy(
+            retention_seconds=7200, approval_reference="synthetic-pg-support-audit"
+        ),
+        founder_issuer="synthetic-pg-support",
+        founder_subject="founder",
+    )
+
+
+def test_registered_customer_and_founder_support_api_on_actual_postgres(owned_database):
+    alice = support_actor("http-alice")
+    bob = support_actor("http-bob")
+    founder = support_actor("founder", mfa=True)
+    no_mfa = support_actor("founder")
+
+    class Verifier:
+        async def verify(self, request):
+            selected = {
+                "alice": alice,
+                "bob": bob,
+                "founder": founder,
+                "no-mfa": no_mfa,
+            }
+            identity = selected.get(request.headers.get("X-Synthetic-Actor"))
+            if identity is None:
+                raise SessionVerificationError
+            return identity
+
+    settings = get_settings().model_copy(
+        update={
+            "support_enabled": True,
+            "support_retention_seconds": 3600,
+            "support_policy_reference": "synthetic-pg-api-support",
+            "support_audit_retention_seconds": 7200,
+            "support_audit_policy_reference": "synthetic-pg-api-support-audit",
+            "support_allowed_origin": AnyHttpUrl("https://frontend.test"),
+            "founder_identity_issuer": "synthetic-pg-support",
+            "founder_identity_subject": "founder",
+        }
+    )
+    application = create_app()
+    application.dependency_overrides[get_settings] = lambda: settings
+    application.dependency_overrides[get_session_verifier] = Verifier
+    customer = {"X-Synthetic-Actor": "alice", "Origin": "https://frontend.test"}
+    owner = {"X-Synthetic-Actor": "founder", "Origin": "https://frontend.test"}
+    try:
+        with TestClient(application) as client:
+            denied = client.post(
+                "/api/v1/support/tickets",
+                json={"subject": "synthetic", "body": "synthetic"},
+                headers={"X-Synthetic-Actor": "alice"},
+            )
+            assert denied.status_code == 403
+            created = client.post(
+                "/api/v1/support/tickets",
+                json={
+                    "subject": "synthetic PG ticket",
+                    "body": "synthetic private content",
+                },
+                headers=customer,
+            )
+            assert created.status_code == 201
+            assert created.headers["cache-control"] == "private, no-store"
+            identifier = created.json()["ticket"]["id"]
+            assert (
+                client.get(
+                    f"/api/v1/support/tickets/{identifier}",
+                    headers={"X-Synthetic-Actor": "bob"},
+                ).status_code
+                == 404
+            )
+            assert (
+                client.get(
+                    "/api/v1/founder/support/tickets", headers=customer
+                ).status_code
+                == 403
+            )
+            assert (
+                client.get(
+                    "/api/v1/founder/support/tickets",
+                    headers={"X-Synthetic-Actor": "no-mfa"},
+                ).status_code
+                == 403
+            )
+            page = client.get("/api/v1/founder/support/tickets", headers=owner)
+            assert page.status_code == 200
+            assert identifier in {item["id"] for item in page.json()["items"]}
+            reply = client.post(
+                f"/api/v1/founder/support/tickets/{identifier}/messages",
+                json={"body": "synthetic founder answer"},
+                headers=owner,
+            )
+            assert reply.status_code == 201 and reply.json()["author"] == "founder"
+            current = client.get(
+                f"/api/v1/support/tickets/{identifier}", headers=customer
+            )
+            assert current.status_code == 200
+            assert current.json()["messages"][0]["body"] == "synthetic founder answer"
+            closed = client.post(
+                f"/api/v1/founder/support/tickets/{identifier}/status",
+                json={"status": "closed"},
+                headers=owner,
+            )
+            assert closed.status_code == 200 and closed.json()["status"] == "closed"
+            assert closed.json()["expires_at"] == created.json()["ticket"]["expires_at"]
+            assert (
+                client.post(
+                    f"/api/v1/support/tickets/{identifier}/messages",
+                    json={"body": "must not reopen"},
+                    headers=customer,
+                ).status_code
+                == 409
+            )
+    finally:
+        application.dependency_overrides.clear()
+
+
+def test_actual_concurrent_support_reply_and_close_do_not_lose_content_or_audit(
+    owned_database,
+):
+    identity = support_actor("concurrent-customer")
+    founder = support_actor("founder", mfa=True)
+    with get_session_factory()() as session:
+        initial = support_writer(session).create(
+            identity,
+            SupportTicketCreate(subject="synthetic concurrent", body="initial"),
+        )
+    barrier = Barrier(2)
+
+    def reply():
+        with get_session_factory()() as session:
+            barrier.wait(timeout=10)
+            try:
+                support_writer(session).reply(
+                    identity,
+                    initial.ticket.id,
+                    SupportMessageInput(body="concurrent customer reply"),
+                )
+                return "replied"
+            except APIError as error:
+                assert error.status_code == 409
+                return "closed_before_reply"
+
+    def close():
+        with get_session_factory()() as session:
+            barrier.wait(timeout=10)
+            return (
+                support_writer(session)
+                .set_status(
+                    founder, initial.ticket.id, SupportStatusInput(status="closed")
+                )
+                .status
+            )
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        customer = workers.submit(reply)
+        manager = workers.submit(close)
+        reply_result = customer.result(timeout=20)
+        assert manager.result(timeout=20) == "closed"
+    with get_session_factory()() as session:
+        ticket = session.get(SupportTicketRecord, str(initial.ticket.id))
+        messages = list(
+            session.scalars(
+                select(SupportMessageRecord).where(
+                    SupportMessageRecord.ticket_id == ticket.id
+                )
+            )
+        )
+        resources = [ticket.id, *[row.id for row in messages]]
+        audits = list(
+            session.scalars(
+                select(AuditEvent).where(AuditEvent.resource_id.in_(resources))
+            )
+        )
+        assert ticket.status == "closed"
+        assert len(messages) == (2 if reply_result == "replied" else 1)
+        assert len(audits) == len(messages) + 1
+        assert ticket.expires_at == initial.ticket.expires_at
+
+
+@pytest.mark.parametrize("operation", ["create", "reply", "status"])
+def test_actual_support_audit_check_failure_rolls_back_all_content(
+    owned_database, monkeypatch, operation
+):
+    identity = support_actor("audit-failure-" + operation)
+    founder = support_actor("founder", mfa=True)
+    initial = None
+    if operation != "create":
+        with get_session_factory()() as session:
+            initial = support_writer(session).create(
+                identity,
+                SupportTicketCreate(subject="synthetic rollback", body="initial"),
+            )
+    with get_session_factory()() as session:
+        writer = support_writer(session)
+        append = writer._audit.append
+
+        def invalid(record):
+            record.expires_at = record.occurred_at
+            append(record)
+
+        monkeypatch.setattr(writer._audit, "append", invalid)
+        with pytest.raises(IntegrityError):
+            if operation == "create":
+                writer.create(
+                    identity,
+                    SupportTicketCreate(subject="rollback", body="must rollback"),
+                )
+            elif operation == "reply":
+                writer.reply(
+                    identity,
+                    initial.ticket.id,
+                    SupportMessageInput(body="must rollback"),
+                )
+            else:
+                writer.set_status(
+                    founder, initial.ticket.id, SupportStatusInput(status="closed")
+                )
+    with get_session_factory()() as session:
+        owner = principal_key(identity)
+        tickets = list(
+            session.scalars(
+                select(SupportTicketRecord).where(
+                    SupportTicketRecord.owner_key == owner
+                )
+            )
+        )
+        messages = list(
+            session.scalars(
+                select(SupportMessageRecord).where(
+                    SupportMessageRecord.owner_key == owner
+                )
+            )
+        )
+        resources = [row.id for row in tickets] + [row.id for row in messages]
+        audits = list(
+            session.scalars(
+                select(AuditEvent).where(AuditEvent.resource_id.in_(resources))
+            )
+        )
+        assert (len(tickets), len(messages), len(audits)) == (
+            (0, 0, 0) if operation == "create" else (1, 1, 1)
+        )
+        assert all(row.status == "open" for row in tickets)
+
+
+def test_support_migration_preserves_billing_and_seeds_nonempty_recovery(
+    owned_database,
+):
+    with owned_database.connect() as connection:
+        before = {
+            table: connection.execute(
+                text(f"SELECT row_to_json(t)::text FROM {table} t ORDER BY id")
+            )
+            .scalars()
+            .all()
+            for table in ("billing_events", "billing_subscriptions", "watchlist")
+        }
+    migrate("downgrade", "20261105_0005")
+    try:
+        with owned_database.connect() as connection:
+            for table, rows in before.items():
+                assert (
+                    connection.execute(
+                        text(f"SELECT row_to_json(t)::text FROM {table} t ORDER BY id")
+                    )
+                    .scalars()
+                    .all()
+                    == rows
+                )
+    finally:
+        migrate("upgrade", "head")
+    with owned_database.connect() as connection:
+        for table, rows in before.items():
+            assert (
+                connection.execute(
+                    text(f"SELECT row_to_json(t)::text FROM {table} t ORDER BY id")
+                )
+                .scalars()
+                .all()
+                == rows
+            )
+    identity = support_actor("restore-probe")
+    founder = support_actor("founder", mfa=True)
+    with get_session_factory()() as session:
+        ticket = support_writer(session).create(
+            identity,
+            SupportTicketCreate(
+                subject="synthetic restore probe", body="synthetic initial message"
+            ),
+        )
+    with get_session_factory()() as session:
+        support_writer(session).founder_reply(
+            founder,
+            ticket.ticket.id,
+            SupportMessageInput(body="synthetic founder restore message"),
+        )
+    with get_session_factory()() as session:
+        saved = support_writer(session).detail(
+            identity, ticket.ticket.id, SupportQuery()
+        )
+        assert len(saved.messages) == 2
 
 
 def test_session_close_has_no_hidden_commit(owned_database):

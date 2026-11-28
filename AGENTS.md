@@ -1,5 +1,19 @@
 # Engineering execution rules
 
+- Follow the original approved 31-section MASTER scope and canonical requirements.
+  The founder approved continuous accelerated execution on 2026-11-28; Administration
+  V2 is deferred until after completion and launch of the original platform.
+- Resume from the actual branch, commit, and working tree. Use PROGRESS.md for
+  the next executable action, IMPLEMENTATION_PLAN.md for dependencies, and
+  PROJECT_SPEC.md for scope and evidence links. Preserve unrelated work.
+- Use focused checks during development. Before accepting an implementation
+  package, separately review security and correctness, run scripts/verify.py,
+  and observe exact-source hosted PostgreSQL/container checks when applicable.
+- Record the source revision, working tree, evidence, remaining dependencies,
+  and next action at each checkpoint. Record measured time and available
+  consumption only; mark unavailable metrics explicitly. Continue independent
+  approved work while founder decisions are pending. Never bypass usage limits.
+
 - Work only on `feature/crypto-analysis-validation`. Never merge or push to main.
 - Preserve the FastAPI / Pydantic / SQLAlchemy backend, sequential AnalysisService
   pipeline, and React / TypeScript / Vite frontend. Reuse existing components.

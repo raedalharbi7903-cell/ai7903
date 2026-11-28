@@ -1,5 +1,37 @@
 # Execution progress
 
+## Accelerated execution recovery — 2026-11-28
+
+Founder approved continuous execution of the original MASTER scope and deferred
+Administration V2 until after original-platform launch. Repository instructions
+record the execution protocol. Starting HEAD was
+`14229d0f7dda2811e9dba3d6cafceaac8d9597b2`; existing support work was uncommitted
+and preserved. Billing hosted evidence applies to its recorded source only.
+
+Support package continuation: verify customer create/list/detail/reply and
+founder-MFA management, private error caching, migration 0006, atomic audit,
+concurrency and restore. Arabic customer UI and real HTTP tests are present.
+Keep default denial and leave external identity, retention approval, and AI
+provider activation gated. Do not treat support as hosted-verified until CI
+passes on its exact implementation commit. Per-package token/quota metrics are
+not available for the recovered work.
+
+First integrated pass found two stale migration assertions and a parallel HTTP
+fixture failure: the support ticket disappeared from its owner's history during
+the full frontend run. The historical billing test now targets its own revision;
+the head migration test checks 0006. The focused migration/billing rerun passed.
+The HTTP fixture now uses a disposable file-backed SQLite database instead of
+sharing a single in-memory connection across concurrent requests. Verify the full
+gate result before publishing the support source; then verify hosted checks
+before advancing the evidence status.
+
+Final local integration: all 17 gates passed (986 backend in 46.57 s, 193
+frontend in 15.63 s, 29 tooling in 0.18 s). The subsequent canonical register
+change passed its five dedicated integrity checks. Hosted PostgreSQL and
+container acceptance are pending for this source. Next: observe the exact
+feature-branch CI run and repair any failure; continue provider-neutral work
+without enabling live services.
+
 ## Provider-neutral billing package — 2026-11-05
 
 Source04db60f4356b15f19bb56d2c97a6b2ee9e2919ac pushed and own hosted

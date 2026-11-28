@@ -26,6 +26,30 @@ class Settings(BaseSettings):
     history_enabled: bool = Field(default=False, validation_alias="HISTORY_ENABLED")
     watchlist_enabled: bool = Field(default=False, validation_alias="WATCHLIST_ENABLED")
     billing_enabled: bool = Field(default=False, validation_alias="BILLING_ENABLED")
+    support_enabled: bool = Field(default=False, validation_alias="SUPPORT_ENABLED")
+    support_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="SUPPORT_RETENTION_SECONDS"
+    )
+    support_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="SUPPORT_POLICY_REFERENCE",
+    )
+    support_allowed_origin: AnyHttpUrl | None = Field(
+        default=None, validation_alias="SUPPORT_ALLOWED_ORIGIN"
+    )
+    support_audit_retention_seconds: int | None = Field(
+        default=None, gt=0, validation_alias="SUPPORT_AUDIT_RETENTION_SECONDS"
+    )
+    support_audit_policy_reference: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        validation_alias="SUPPORT_AUDIT_POLICY_REFERENCE",
+    )
     billing_retention_seconds: int | None = Field(
         default=None, gt=0, validation_alias="BILLING_RETENTION_SECONDS"
     )
@@ -136,6 +160,9 @@ class Settings(BaseSettings):
         )
         validate_private_origin(
             self.billing_allowed_origin, self.environment, "Billing"
+        )
+        validate_private_origin(
+            self.support_allowed_origin, self.environment, "Support"
         )
         return self
 

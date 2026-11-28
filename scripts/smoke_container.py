@@ -85,6 +85,17 @@ def main() -> None:
                 ("GET", "/api/v1/billing/subscription"),
                 ("GET", "/api/v1/billing/history"),
                 ("POST", "/api/v1/billing/subscription/cancel"),
+                ("GET", "/api/v1/support/tickets"),
+                ("POST", "/api/v1/support/tickets"),
+                ("GET", "/api/v1/founder/support/tickets"),
+                (
+                    "POST",
+                    "/api/v1/support/tickets/00000000-0000-4000-8000-000000000001/messages",
+                ),
+                (
+                    "POST",
+                    "/api/v1/founder/support/tickets/00000000-0000-4000-8000-000000000001/status",
+                ),
             ),
             (
                 "forged-container-token",
@@ -92,6 +103,7 @@ def main() -> None:
                 "synthetic-save-test",
                 "synthetic-watchlist-test",
                 "synthetic-billing-test",
+                "synthetic-support-test",
             ),
         ):
             request = Request(
@@ -165,7 +177,7 @@ def main() -> None:
             "alembic",
             "current",
         )
-        if "20261105_0005" not in current:
+        if "20261105_0006" not in current:
             raise RuntimeError("Packaged migration did not reach the expected revision")
         path = (
             Path(__file__).resolve().parents[1]

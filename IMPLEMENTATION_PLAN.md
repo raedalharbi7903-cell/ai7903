@@ -1,5 +1,19 @@
 # Dependency-aware implementation plan
 
+## Current execution queue
+
+1. Close support verification: local gates, exact-source hosted PostgreSQL
+   transactions and restore, and container default-denial checks.
+2. Continue approved provider-neutral customer account work and original founder
+   operations without waiting for unrelated provider decisions.
+3. Continue independent analytical validation tooling; licensed historical data
+   and an approved calibration protocol gate empirical acceptance.
+4. Complete release readiness only after founder approvals for identity,
+   privacy/retention, data rights, external providers, design and deployment.
+
+This queue does not replace the canonical requirements. Administration V2 is
+deferred until after original-platform completion and launch.
+
 ## Billing implementation — 2026-11-05
 
 MASTER-15/CUSTOMER-19/20 now have gated provider-neutral monthly lifecycle and

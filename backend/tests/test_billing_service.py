@@ -532,7 +532,7 @@ def test_schema_migration_preserves_watchlist_and_downgrade_only_removes_billing
                 "synthetic-policy",
             ),
         )
-    upgraded = migrate(path, "upgrade", "head")
+    upgraded = migrate(path, "upgrade", "20261105_0005")
     assert upgraded.returncode == 0, upgraded.stderr
     with sqlite3.connect(path) as connection:
         assert connection.execute(

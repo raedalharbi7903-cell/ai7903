@@ -4,6 +4,8 @@ from app.api.health import router as health_router
 from app.api.v1.analysis import router as analysis_router
 from app.api.v1.billing import router as billing_router
 from app.api.v1.history import router as history_router
+from app.api.v1.support import founder_router as founder_support_router
+from app.api.v1.support import router as support_router
 from app.api.v1.watchlist import router as watchlist_router
 
 v1_router = APIRouter()
@@ -12,3 +14,5 @@ v1_router.include_router(analysis_router)
 v1_router.include_router(history_router)
 v1_router.include_router(watchlist_router)
 v1_router.include_router(billing_router)
+v1_router.include_router(support_router)
+v1_router.include_router(founder_support_router)

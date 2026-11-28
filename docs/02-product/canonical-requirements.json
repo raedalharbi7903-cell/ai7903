@@ -752,7 +752,7 @@
       "id": "MASTER-17",
       "description": "CUSTOMER SUPPORT",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE; named external providers/design values not approved by implication",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "attachment": "9f0ca877-979e-46ae-8052-ee0aa2049a44",
@@ -770,11 +770,11 @@
         "Support history.",
         "Privacy-safe workflows."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["backend/app/api/v1/support.py"],
+      "test_references": ["backend/tests/api/test_support.py"],
       "dependencies": ["docs/handover/REMAINING_WORK.md"],
       "external_blockers": [],
-      "remaining_work": "Approved requirements are documented, but no runtime implementation exists. Documentation is not partial software implementation.",
+      "remaining_work": "Default-off ticket workflow and founder MFA management API implemented; exact-source hosted verification, grounded FAQ assistance and production policy activation remain open.",
       "scope_note": "Requirement group, not an atomic feature count; all section prose remains binding."
     },
     {
@@ -2729,7 +2729,7 @@
       "description": "Support tickets",
       "parent": "MASTER-13",
       "approval_status": "EXPLICIT FOUNDER DIRECTIVE",
-      "implementation_status": "NOT IMPLEMENTED",
+      "implementation_status": "PARTIAL",
       "source": {
         "document": "docs/02-product/approved-master-execution-goal.md",
         "section": 13
@@ -2738,8 +2738,8 @@
         "Arabic-first RTL accessible workflow; real authorized API integration; honest loading/error/empty/provenance states.",
         "Founder-approved visual presentation required before visual completion."
       ],
-      "code_references": [],
-      "test_references": [],
+      "code_references": ["frontend/src/pages/SupportPage.tsx"],
+      "test_references": ["frontend/src/pages/support.integration.test.tsx"],
       "dependencies": ["G07", "UI-APPROVAL", "G06"],
       "external_blockers": ["UI-APPROVAL"],
       "remaining_work": "Implement and test the full approved workflow; no placeholder acceptance."
@@ -3216,6 +3216,10 @@
     }
   ],
   "reverse_references": {
+    "backend/app/api/v1/support.py": ["MASTER-17"],
+    "backend/tests/api/test_support.py": ["MASTER-17"],
+    "frontend/src/pages/SupportPage.tsx": ["CUSTOMER-22"],
+    "frontend/src/pages/support.integration.test.tsx": ["CUSTOMER-22"],
     ".editorconfig": [
       "REPO-EDITORCONFIG"
     ],

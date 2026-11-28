@@ -14,7 +14,11 @@ def _response(
     error: dict[str, object] = {"code": code, "message": message}
     if details is not None:
         error["details"] = details
-    return JSONResponse(status_code=status, content={"error": error})
+    return JSONResponse(
+        status_code=status,
+        content={"error": error},
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 def register_exception_handlers(app: FastAPI) -> None:

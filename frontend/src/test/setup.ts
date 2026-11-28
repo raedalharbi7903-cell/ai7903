@@ -11,6 +11,7 @@ declare module "vitest" {
     toBeInTheDocument: TestingLibraryMatchers<T, R>["toBeInTheDocument"];
     toBeDisabled: TestingLibraryMatchers<T, R>["toBeDisabled"];
     toHaveTextContent: TestingLibraryMatchers<T, R>["toHaveTextContent"];
+    toHaveValue: TestingLibraryMatchers<T, R>["toHaveValue"];
   }
 }
 expect.extend(matchers);

@@ -1,5 +1,16 @@
 # Project specification and evidence inventory
 
+## Customer support implementation scope
+
+MASTER-17 and CUSTOMER-22: the customer workflow uses the Arabic `/support`
+page and versioned `/api/v1/support/tickets` routes. Founder management uses
+`/api/v1/founder/support/tickets`, a verified identity bound to the configured
+founder, and MFA. Source is organized under the existing support API, dependency,
+service, repository, model and schema modules. Migration 0006 adds tickets and
+messages; mutation audit records exclude message content. Support remains off
+by default. Hosted evidence, approved FAQ assistance, and production activation
+are separate from source implementation.
+
 ## Billing overlay — 2026-11-05
 
 Monthly lifecycle and owned subscription/event-history/local cancellation now

@@ -5,7 +5,6 @@ from typing import Annotated
 from fastapi import Depends, Request
 from pydantic import BaseModel, ConfigDict, ValidationError
 from pydantic_core import PydanticSerializationError
-from starlette.requests import ClientDisconnect
 
 from app.config.settings import Settings, get_settings
 from app.core.exceptions import APIError
@@ -18,6 +17,7 @@ from app.security.payment_events import (
     BillingEventVerifier,
     UnconfiguredBillingEventVerifier,
 )
+from app.security.request_body import bounded_request_body
 from app.services.billing import BillingPolicy, BillingService
 from app.services.history_mutations import AuditPolicy
 
@@ -140,31 +140,12 @@ async def require_verified_billing_event(
 
 async def bounded_billing_body(request: Request) -> bytes:
     """Cap raw billing input before parsing; declared lengths are not trusted."""
-    lengths = request.headers.getlist("content-length")
-    if lengths:
-        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit():
-            raise APIError(400, "billing_event_body_invalid", "Invalid event body")
-        try:
-            length = int(lengths[0])
-        except ValueError as error:
-            raise APIError(
-                400, "billing_event_body_invalid", "Invalid event body"
-            ) from error
-        if length > MAX_BILLING_EVENT_BYTES:
-            raise APIError(413, "billing_event_too_large", "Event body is too large")
-    body = bytearray()
-    try:
-        async for chunk in request.stream():
-            if len(chunk) > MAX_BILLING_EVENT_BYTES - len(body):
-                raise APIError(
-                    413, "billing_event_too_large", "Event body is too large"
-                )
-            body.extend(chunk)
-    except ClientDisconnect as error:
-        raise APIError(
-            400, "billing_event_body_invalid", "Invalid event body"
-        ) from error
-    return bytes(body)
+    return await bounded_request_body(
+        request,
+        limit=MAX_BILLING_EVENT_BYTES,
+        code_prefix="billing_event",
+        label="event",
+    )
 
 
 VerifiedEvent = Annotated[VerifiedBillingEvent, Depends(require_verified_billing_event)]
