@@ -50,8 +50,12 @@ Continued directly with five more independent slices:
 
 Final local integrated verification: all 17 gates passed (1029 backend in
 54.80 s, 210 frontend across 23 files, 36 tooling). A separate read-only review
-found no blocking issues. Hosted acceptance for this second source checkpoint
-must be checked against its exact SHA.
+found no blocking issues. Exact source `2dd685f66b32c988179f32116b874d846e46a6a2`
+passed [hosted run 46190048012](https://github.com/raedalharbi7903-cell/ai7903/actions/runs/46190048012),
+job 141118545772: integrated gates, 30 actual PostgreSQL cases (10.10 s),
+recovery, Docker build, and non-root/default-denial runtime checks passed.
+Hosted warnings: Starlette/AnyIO alias deprecation and root pip during image
+build (runtime remains non-root). This receipt does not change application source.
 
 Asset search requires a real licensed catalogue; synthetic instruments are
 not discovery evidence. Identity/recovery, payment, AI FAQ, legal/privacy,
