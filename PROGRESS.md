@@ -1,5 +1,40 @@
 # Execution progress
 
+## MASTER batch: support, research integrity, and engineering activity
+
+Started from `2cb677852cbec200e01ef94db36ad00ed810bea0`, whose
+[hosted run 46188279708](https://github.com/raedalharbi7903-cell/ai7903/actions/runs/46188279708)
+completed successfully.
+
+- Founder support: Arabic queue, detail, reply and close/reopen wired to the
+  existing founder-only MFA API. The real HTTP test covers transitions and
+  clearing content on denial. An initial test clicked during reply refresh;
+  interaction now waits for the control to be enabled (16 focused tests pass).
+- Help: existing published guidance selected by allowlisted topics. Explicit
+  handoff to tickets; no automatic submission, customer text transfer or AI
+  generation (14 focused tests pass).
+- Calibration research: fixture snapshots copied into immutable UTC
+  observations, fingerprinted, and separated by actual availability time.
+  Same content, overlap and reverse chronology are rejected. No fitting method
+  or empirical calibration is implied (78 calibration/walk-forward tests pass).
+- Engineering activity: founder-only per-application-instance HTTP counters
+  sourced from existing request middleware. No raw requests, historical SLO,
+  distributed totals or financial metrics. Arabic read-only view.
+- Acquisition validation: revalidate typed request copies before adapter/cache
+  and enforce snapshot coverage bounds before reading adapter payload entries
+  (52 focused acquisition tests pass). No live entitlement or provider.
+
+Integrated gates: 17 passed (1007 backend, 209 frontend, 29 tooling).
+After the acquisition-only code landed, backend pytest, Ruff, Black and
+compile all passed again (1014 backend tests, 55.60 s).
+
+Asset search requires a real licensed catalogue; synthetic instruments are
+not discovery evidence. Identity/recovery, payment, AI FAQ, legal/privacy,
+empirical data, and release approvals are still gated. Administration V2 remains
+deferred. Next independent backlog includes original Intelligence Health,
+operational incident evidence, Research Lab run evidence, and founder decision
+review, under the existing scope and without external execution.
+
 ## Support hosted receipt and customer account continuation
 
 Support source `b4f6af9bec4db890251e697ac9bbc73b1ed5f385` passed

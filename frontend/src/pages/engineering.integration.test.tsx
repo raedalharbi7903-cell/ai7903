@@ -23,8 +23,13 @@ it("checks actual database connectivity behind the real founder MFA boundary", a
   fireEvent.click(check);
   expect(await screen.findByText("اتصال قاعدة البيانات متاح.")).toBeVisible();
   expect(fetch.mock.calls[0][0]).toBe("/api/v1/founder/engineering/status");
+  const activity = screen.getByRole("button", { name: "تحميل عدادات الطلبات" });
+  fireEvent.click(activity);
+  expect(await screen.findByText("استجابات 2xx")).toBeVisible();
+  expect(fetch.mock.calls[1][0]).toBe("/api/v1/founder/engineering/http-activity");
   token = "synthetic-support-test";
   fireEvent.click(check);
   expect(await screen.findByRole("alert")).toHaveTextContent("يتطلب الفحص حساب المؤسس");
   expect(screen.queryByText("اتصال قاعدة البيانات متاح.")).not.toBeInTheDocument();
+  expect(screen.queryByText("استجابات 2xx")).not.toBeInTheDocument();
 });

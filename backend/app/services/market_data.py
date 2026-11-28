@@ -4,6 +4,8 @@ from collections.abc import Callable
 from datetime import UTC
 from time import sleep
 
+from pydantic_core import PydanticSerializationError
+
 from app.analysis.data_cache import SnapshotCache
 from app.analysis.data_contracts import (
     DataAcquisitionError,
@@ -56,6 +58,14 @@ class MarketDataService:
         )
 
     def fetch(self, request: MarketDataRequest) -> MarketData:
+        try:
+            if not isinstance(request, MarketDataRequest):
+                raise TypeError("Expected a market data request")
+            request = MarketDataRequest.model_validate(
+                request.model_dump(warnings="error")
+            )
+        except (TypeError, ValueError, PydanticSerializationError):
+            raise DataAcquisitionError("invalid_request") from None
         provider = self._provider
         if provider is None:
             raise DataAcquisitionError("provider_unavailable")
@@ -93,6 +103,12 @@ class MarketDataService:
         raw: MarketData, request: MarketDataRequest, provider_id: str
     ) -> MarketData:
         try:
+            if (
+                not isinstance(raw, MarketData)
+                or not isinstance(raw.candles, list)
+                or not request.minimum_candles <= len(raw.candles) <= request.limit
+            ):
+                raise ValueError("Unbounded snapshot")
             if raw.fixture is not True or any(
                 type(candle.complete) is not bool
                 or (
@@ -150,7 +166,7 @@ class MarketDataService:
             data.freshness_status = freshness.status
             data.freshness_reason = freshness.reason
             return data
-        except (AttributeError, TypeError, ValueError):
+        except (AttributeError, TypeError, ValueError, PydanticSerializationError):
             raise DataAcquisitionError("invalid_snapshot") from None
 
     def analyze(self, request: MarketDataRequest) -> AnalysisResult:

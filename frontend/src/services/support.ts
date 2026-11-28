@@ -3,7 +3,9 @@ import {
   parseSupportDetail,
   parseSupportMessage,
   parseSupportPage,
+  parseSupportTicket,
 } from "../types/support";
+import type { SupportTicket } from "../types/support";
 import { validHistoryId } from "../types/history";
 import type { HistoryCursor } from "../types/history";
 export const supportMessages = {
@@ -19,9 +21,11 @@ export const supportMessages = {
     503: "خدمة الدعم غير مفعّلة حالياً.",
   },
 };
-function path(id: string) {
+const root = (founder: boolean) =>
+  founder ? "/founder/support/tickets" : "/support/tickets";
+function path(id: string, founder: boolean) {
   if (!validHistoryId(id)) throw new Error("Invalid support identifier");
-  return `/support/tickets/${encodeURIComponent(id)}`;
+  return `${root(founder)}/${encodeURIComponent(id)}`;
 }
 function query(cursor?: HistoryCursor) {
   const value = new URLSearchParams({ limit: "20" });
@@ -31,9 +35,13 @@ function query(cursor?: HistoryCursor) {
   }
   return value;
 }
-export function requestSupportPage(cursor?: HistoryCursor, signal?: AbortSignal) {
+export function requestSupportPage(
+  cursor?: HistoryCursor,
+  signal?: AbortSignal,
+  founder = false,
+) {
   return requestJson(
-    `/support/tickets?${query(cursor)}`,
+    `${root(founder)}?${query(cursor)}`,
     { method: "GET", signal },
     parseSupportPage,
     supportMessages,
@@ -43,11 +51,16 @@ export function requestSupportDetail(
   id: string,
   cursor?: HistoryCursor,
   signal?: AbortSignal,
+  founder = false,
 ) {
   return requestJson(
-    `${path(id)}?${query(cursor)}`,
+    `${path(id, founder)}?${query(cursor)}`,
     { method: "GET", signal },
-    parseSupportDetail,
+    (value) => {
+      const detail = parseSupportDetail(value);
+      if (detail.ticket.id !== id) throw new Error("Mismatched ticket");
+      return detail;
+    },
     supportMessages,
   );
 }
@@ -68,9 +81,14 @@ export function createSupportTicket(
     supportMessages,
   );
 }
-export function replyToSupportTicket(id: string, body: string, signal?: AbortSignal) {
+export function replyToSupportTicket(
+  id: string,
+  body: string,
+  signal?: AbortSignal,
+  founder = false,
+) {
   return requestJson(
-    `${path(id)}/messages`,
+    `${path(id, founder)}/messages`,
     {
       method: "POST",
       body: JSON.stringify({ body }),
@@ -79,9 +97,35 @@ export function replyToSupportTicket(id: string, body: string, signal?: AbortSig
     },
     (value) => {
       const message = parseSupportMessage(value);
-      if (message.ticket_id !== id || message.author !== "customer")
+      if (
+        message.ticket_id !== id ||
+        message.author !== (founder ? "founder" : "customer")
+      )
         throw new Error("Mismatched reply");
       return message;
+    },
+    supportMessages,
+  );
+}
+
+export function updateFounderTicketStatus(
+  id: string,
+  status: SupportTicket["status"],
+  signal: AbortSignal,
+) {
+  return requestJson(
+    `${path(id, true)}/status`,
+    {
+      method: "POST",
+      body: JSON.stringify({ status }),
+      headers: { "Content-Type": "application/json" },
+      signal,
+    },
+    (value) => {
+      const ticket = parseSupportTicket(value);
+      if (ticket.id !== id || ticket.status !== status)
+        throw new Error("Mismatched status");
+      return ticket;
     },
     supportMessages,
   );

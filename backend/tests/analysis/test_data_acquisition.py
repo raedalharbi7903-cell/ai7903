@@ -67,6 +67,37 @@ def test_live_adapter_is_denied_before_any_call_even_in_fixture_environment() ->
     assert provider.calls == 0
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"limit": 5001},
+        {"limit": True},
+        {"minimum_candles": 6},
+        {"timeframe": "arbitrary"},
+        {"as_of": datetime(2026, 1, 1)},
+        {"instrument": "../internal"},
+    ],
+)
+def test_bypassed_request_validation_never_calls_adapter(changes):
+    provider = FixtureProvider()
+    with pytest.raises(DataAcquisitionError, match="invalid_request"):
+        service(provider, cache_ttl_seconds=30).fetch(
+            request().model_copy(update=changes)
+        )
+    assert provider.calls == 0
+
+
+def test_wrong_adapter_snapshot_size_is_rejected_before_reading_entries():
+    class Oversized(list):
+        def __iter__(self):
+            pytest.fail("Invalid-size snapshots must not be traversed")
+
+    provider = FixtureProvider()
+    provider.data.candles = Oversized([None] * 6)
+    with pytest.raises(DataAcquisitionError, match="invalid_snapshot"):
+        service(provider).fetch(request())
+
+
 def test_owned_normalized_snapshot_does_not_mutate_adapter_or_other_requests() -> None:
     provider = FixtureProvider()
     provider.data.source_timestamp = AS_OF.astimezone(timezone(timedelta(hours=3)))

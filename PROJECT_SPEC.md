@@ -1,5 +1,11 @@
 # Project specification and evidence inventory
 
+Founder support UI uses the already gated ticket API. FAQ topic selection
+returns existing help content, never a generated answer. Engineering HTTP
+activity reports only counts in the running application instance. Calibration
+provenance and snapshot bounds are evidence safeguards, not new confidence
+rules, trading claims, or approvals for live data.
+
 ## Gated account and engineering capabilities
 
 - `GET /api/v1/account/session` returns only the version, verified-email flag,

@@ -6,12 +6,13 @@ import {
   requestSupportDetail,
   requestSupportPage,
   supportMessages,
+  updateFounderTicketStatus,
 } from "../services/support";
 import type { SupportDetail, SupportPage as TicketPage } from "../types/support";
 import type { HistoryCursor } from "../types/history";
 import { formatUtcTimestamp } from "../i18n/ar";
 
-export function SupportPage() {
+export function SupportPage({ founder = false }: { founder?: boolean }) {
   const [page, setPage] = useState<TicketPage | null>(null);
   const [detail, setDetail] = useState<SupportDetail | null>(null);
   const [subject, setSubject] = useState("");
@@ -56,13 +57,13 @@ export function SupportPage() {
   }
   function loadPage(cursor?: HistoryCursor) {
     return perform(async (signal) => {
-      const value = await requestSupportPage(cursor, signal);
+      const value = await requestSupportPage(cursor, signal, founder);
       if (!signal.aborted) setPage(value);
     });
   }
   function loadDetail(id: string, cursor?: HistoryCursor) {
     return perform(async (signal) => {
-      const value = await requestSupportDetail(id, cursor, signal);
+      const value = await requestSupportDetail(id, cursor, signal, founder);
       if (!signal.aborted) {
         setDetail(value);
         setReply("");
@@ -72,8 +73,12 @@ export function SupportPage() {
   return (
     <div className="space-y-6">
       <header className="hero">
-        <h1>تذاكر الدعم</h1>
-        <p>مراسلات خاصة بحسابك، تُحمّل وتُرسل بطلب صريح فقط.</p>
+        <h1>{founder ? "إدارة تذاكر الدعم" : "تذاكر الدعم"}</h1>
+        <p>
+          {founder
+            ? "يتطلب عرض المراسلات وإدارتها جلسة المؤسس مع التحقق متعدد العوامل."
+            : "مراسلات خاصة بحسابك، تُحمّل وتُرسل بطلب صريح فقط."}
+        </p>
       </header>
       <aside className="panel" aria-label="حدود خدمة الدعم">
         <p>
@@ -93,53 +98,55 @@ export function SupportPage() {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
-      <section className="panel" aria-labelledby="new-support">
-        <h2 id="new-support">تذكرة جديدة</h2>
-        <form
-          className="space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void perform(async (signal) => {
-              const value = await createSupportTicket(subject, body, signal);
-              if (!signal.aborted) {
-                setDetail(value);
-                setPage(null);
-                setSubject("");
-                setBody("");
-                setReply("");
-                setNotice("حُفظت التذكرة في سجل الدعم.");
-              }
-            });
-          }}
-        >
-          <label className="block">
-            عنوان التذكرة
-            <input
-              className="block w-full"
-              required
-              maxLength={160}
-              value={subject}
-              disabled={busy}
-              onChange={(event) => setSubject(event.target.value)}
-            />
-          </label>
-          <label className="block">
-            وصف المشكلة
-            <textarea
-              className="block w-full"
-              required
-              maxLength={4000}
-              rows={5}
-              value={body}
-              disabled={busy}
-              onChange={(event) => setBody(event.target.value)}
-            />
-          </label>
-          <button type="submit" disabled={busy || !subject.trim() || !body.trim()}>
-            حفظ التذكرة
-          </button>
-        </form>
-      </section>
+      {!founder && (
+        <section className="panel" aria-labelledby="new-support">
+          <h2 id="new-support">تذكرة جديدة</h2>
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void perform(async (signal) => {
+                const value = await createSupportTicket(subject, body, signal);
+                if (!signal.aborted) {
+                  setDetail(value);
+                  setPage(null);
+                  setSubject("");
+                  setBody("");
+                  setReply("");
+                  setNotice("حُفظت التذكرة في سجل الدعم.");
+                }
+              });
+            }}
+          >
+            <label className="block">
+              عنوان التذكرة
+              <input
+                className="block w-full"
+                required
+                maxLength={160}
+                value={subject}
+                disabled={busy}
+                onChange={(event) => setSubject(event.target.value)}
+              />
+            </label>
+            <label className="block">
+              وصف المشكلة
+              <textarea
+                className="block w-full"
+                required
+                maxLength={4000}
+                rows={5}
+                value={body}
+                disabled={busy}
+                onChange={(event) => setBody(event.target.value)}
+              />
+            </label>
+            <button type="submit" disabled={busy || !subject.trim() || !body.trim()}>
+              حفظ التذكرة
+            </button>
+          </form>
+        </section>
+      )}
       <section className="panel" aria-labelledby="support-list">
         <h2 id="support-list">سجل التذاكر</h2>
         <button disabled={busy} onClick={() => void loadPage()}>
@@ -180,12 +187,40 @@ export function SupportPage() {
           <button disabled={busy} onClick={() => void loadDetail(detail.ticket.id)}>
             تحديث التذكرة
           </button>
+          {founder && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                void perform(async (signal) => {
+                  const status = detail.ticket.status === "open" ? "closed" : "open";
+                  const ticket = await updateFounderTicketStatus(
+                    detail.ticket.id,
+                    status,
+                    signal,
+                  );
+                  if (!signal.aborted) {
+                    setDetail({ ...detail, ticket });
+                    setPage(null);
+                    setReply("");
+                    setNotice("حُدّثت حالة التذكرة.");
+                  }
+                })
+              }
+            >
+              {detail.ticket.status === "open" ? "إغلاق التذكرة" : "إعادة فتح التذكرة"}
+            </button>
+          )}
           <p>تُعرض الرسائل الأحدث أولاً.</p>
           <ol className="space-y-4">
             {detail.messages.map((message) => (
               <li key={message.id}>
                 <p>
-                  {message.author === "customer" ? "رسالتك" : "رد المؤسس"} —{" "}
+                  {message.author === "customer"
+                    ? founder
+                      ? "رسالة العميل"
+                      : "رسالتك"
+                    : "رد المؤسس"}{" "}
+                  —{" "}
                   <time dateTime={message.created_at}>
                     {formatUtcTimestamp(message.created_at)}
                   </time>
@@ -209,7 +244,7 @@ export function SupportPage() {
               onSubmit={(event) => {
                 event.preventDefault();
                 void perform(async (signal) => {
-                  await replyToSupportTicket(detail.ticket.id, reply, signal);
+                  await replyToSupportTicket(detail.ticket.id, reply, signal, founder);
                   if (signal.aborted) return;
                   setReply("");
                   setNotice("حُفظ ردك؛ يمكنك تحديث التذكرة لعرض السجل.");
@@ -217,6 +252,7 @@ export function SupportPage() {
                     detail.ticket.id,
                     undefined,
                     signal,
+                    founder,
                   );
                   if (!signal.aborted) setDetail(value);
                 });

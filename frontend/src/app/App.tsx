@@ -20,7 +20,11 @@ export function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/watchlist" element={<WatchlistPage />} />
         <Route path="/subscription" element={<SubscriptionPage />} />
-        <Route path="/support" element={<SupportPage />} />
+        <Route path="/support" element={<SupportPage key="customer" />} />
+        <Route
+          path="/founder/support"
+          element={<SupportPage key="founder" founder />}
+        />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/founder/engineering" element={<EngineeringPage />} />
         <Route path="*" element={<NotFoundPage />} />

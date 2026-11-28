@@ -40,7 +40,10 @@ class DataAcquisitionError(Exception):
     def __init__(
         self,
         category: Literal[
-            "provider_unavailable", "live_access_unapproved", "invalid_snapshot"
+            "provider_unavailable",
+            "live_access_unapproved",
+            "invalid_request",
+            "invalid_snapshot",
         ],
     ) -> None:
         self.category = category

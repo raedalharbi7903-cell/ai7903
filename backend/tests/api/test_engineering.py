@@ -79,3 +79,47 @@ def test_engineering_status_only_opens_database_for_founder_mfa(
             }
     finally:
         engine.dispose()
+
+
+def test_http_activity_counts_real_requests_without_identifiers_and_isolates_apps():
+    application = create_app()
+    separate = create_app()
+    settings = get_settings().model_copy(
+        update={
+            "founder_identity_issuer": "synthetic",
+            "founder_identity_subject": "founder",
+        }
+    )
+
+    class Founder:
+        async def verify(self, request):
+            return VerifiedSession(
+                issuer="synthetic",
+                subject="founder",
+                email_verified=True,
+                mfa_verified=True,
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
+            )
+
+    with TestClient(application) as client:
+        path = "/api/v1/founder/engineering/http-activity"
+        assert client.get(path).status_code == 401
+        application.dependency_overrides[get_settings] = lambda: settings
+        application.dependency_overrides[get_session_verifier] = Founder
+        assert client.get("/health?password=SYNTHETIC_PRIVATE").status_code == 200
+        assert client.get("/missing").status_code == 404
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.json() == {
+            "contract_version": "1.0",
+            "scope": "application_instance",
+            "counts": {
+                "responses_2xx": 1,
+                "responses_4xx": 2,
+                "responses_5xx": 0,
+                "other_responses": 0,
+                "no_status": 0,
+            },
+        }
+        assert separate.state.http_activity.snapshot().responses_2xx == 0
